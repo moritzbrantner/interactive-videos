@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@moritzbrantner/charts": "github:moritzbrantner/charts#6316f57ae56987df694d256a94858b7ae68401f1",
-    "@moritzbrantner/tables": "github:moritzbrantner/tables#1dd9afc1a29d25725ac7a9d8588ee2f29ba9ddc1",
-    "asset-tooling": "github:moritzbrantner/asset-tooling#4668990de69eb9399975a0ef36b036552c266cdd",
+    "@moritzbrantner/tables": "github:moritzbrantner/tables#33b71dc0b393353b8065107a2700c297f60a8e52",
+    "asset-tooling": "github:moritzbrantner/asset-tooling#09385d3498663ef9b75d29c8c385add3e6caecf5",
     "@remotion/bundler": "4.0.547",
     "@remotion/captions": "4.0.547",
     "@remotion/player": "4.0.547",
