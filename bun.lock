@@ -5,13 +5,13 @@
     "": {
       "name": "interactive-videos",
       "dependencies": {
-        "@moritzbrantner/charts": "github:moritzbrantner/charts#fd4ef1da10cf9bc494c6ba717842b73d7eda9ca0",
+        "@moritzbrantner/charts": "github:moritzbrantner/charts#e257c4007222f8ac671f371d77c188cae70f734a",
         "@moritzbrantner/tables": "github:moritzbrantner/tables#a945545d74988e9a32edf528610b885c6be71370",
         "@remotion/bundler": "4.0.547",
         "@remotion/captions": "4.0.547",
         "@remotion/player": "4.0.547",
         "@remotion/renderer": "4.0.547",
-        "asset-tooling": "github:moritzbrantner/asset-tooling#ec085b8ff765f68c9bf5f487901431fd6eb7029f",
+        "asset-tooling": "github:moritzbrantner/asset-tooling#8d9b239cd05ce41c0fabc87abe5e3c23f6cebc1c",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "remotion": "4.0.547",
@@ -122,7 +122,7 @@
 
     "@mediabunny/mp3-encoder": ["@mediabunny/mp3-encoder@1.66.0", "", { "peerDependencies": { "mediabunny": "^1.0.0" } }, "sha512-Co1ChvNYWdjCAVCbbWRVu1PdpY8A7M85wVypc2rpKV3IFWzc/Y2C211BeAgMrk6rTi9DvluI0KuwxIEfAtFSlg=="],
 
-    "@moritzbrantner/charts": ["@moritzbrantner/charts@github:moritzbrantner/charts#fd4ef1d", { "dependencies": { "@chenglou/pretext": "0.0.9" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "recharts": "^3.0.0" }, "hasInstallScript": true }, "moritzbrantner-charts-fd4ef1d", "sha512-3psH1JR3hC92TG3ItjeTFoiTrvx3QNqAOY71fl9EbVySfVEYiqRXK6FNODShyIoE/EgThl5eNeBFfCguK+tieA=="],
+    "@moritzbrantner/charts": ["@moritzbrantner/charts@github:moritzbrantner/charts#e257c40", { "dependencies": { "@chenglou/pretext": "0.0.9" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "recharts": "^3.0.0" }, "hasInstallScript": true }, "moritzbrantner-charts-e257c40", "sha512-bEZ4KcS/dXArTaVElurK5hTXV9ogQ4obqG8TW9HUoaBoPqgnqbe+QPff8VxUeQkQdadJe+Hn9dZFaByw0ipG7g=="],
 
     "@moritzbrantner/tables": ["@moritzbrantner/tables@github:moritzbrantner/tables#a945545", { "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "moritzbrantner-tables-a945545", "sha512-vavF2JfuFgSr4aDnEXyZKQAXMjPJWgeRA4r9XOKb+JbeWB5aLyKiQ6ATvZ3rWcJiKb2XVGYqHCBgBHok5qF5EA=="],
 
@@ -404,7 +404,7 @@
 
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 
-    "asset-tooling": ["asset-tooling@github:moritzbrantner/asset-tooling#ec085b8", { "dependencies": { "@gltf-transform/core": "4.5.1", "@gltf-transform/extensions": "4.5.1", "@mapbox/vector-tile": "2.0.5", "@resvg/resvg-wasm": "2.6.2", "gltf-validator": "2.0.0-dev.3.10", "p-limit": "7.3.3", "pbf": "4.0.2", "pmtiles": "4.5.0" }, "bin": { "asset-tooling": "./src/entry.ts" } }, "moritzbrantner-asset-tooling-ec085b8", "sha512-rfwltPrn8fOTEK6D77kS6Oros2AGMwOcGhNW3UfnYq3+uv2pyAgOi5CK4RKnkOlEtnl28zxlieEZuh0nW7BGIw=="],
+    "asset-tooling": ["asset-tooling@github:moritzbrantner/asset-tooling#8d9b239", { "dependencies": { "@gltf-transform/core": "4.5.1", "@gltf-transform/extensions": "4.5.1", "@mapbox/vector-tile": "2.0.5", "@resvg/resvg-wasm": "2.6.2", "gltf-validator": "2.0.0-dev.3.10", "p-limit": "7.3.3", "pbf": "4.0.2", "pmtiles": "4.5.0" }, "bin": { "asset-tooling": "./src/entry.ts" } }, "moritzbrantner-asset-tooling-8d9b239", "sha512-JfttujTsLvq0m6AtdIEY1Zo6XnV5CxIXj1OWhdmPyifD5XbUKcPbRoTZ6rMJkmVWEWfXHsBzG6mrAGjhUBNxpQ=="],
 
     "ast-types": ["ast-types@0.16.1", "", { "dependencies": { "tslib": "^2.0.1" } }, "sha512-6t10qk83GOG8p0vKmaCr8eiilZwO171AvbROMtvvNiwrTly62t+7XkA8RdIIVbpMhCASAsxgAzdRSwh6nw/5Dg=="],
 
