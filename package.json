@@ -18,7 +18,7 @@
   "dependencies": {
     "@moritzbrantner/charts": "github:moritzbrantner/charts#2b07558dc1a48982d069f94fb264666f13450c1f",
     "@moritzbrantner/tables": "github:moritzbrantner/tables#f4dfa48471359713caa9ea14f7d02fc782c21f80",
-    "asset-tooling": "github:moritzbrantner/asset-tooling#83bcbef3fbfcbccbd459a421dbc9b2f56cefbea3",
+    "asset-tooling": "github:moritzbrantner/asset-tooling#0e7ee59e38820a04e2475a0a000f0b9572304bd4",
     "@remotion/bundler": "4.0.548",
     "@remotion/captions": "4.0.548",
     "@remotion/player": "4.0.548",
