@@ -19,13 +19,13 @@
     "@moritzbrantner/charts": "github:moritzbrantner/charts#f72aeb4dfe114266c3e9b14c527328323b494f60",
     "@moritzbrantner/tables": "github:moritzbrantner/tables#625b89c04b6d72d0cbe2b6df19c155fe7d6c0c79",
     "asset-tooling": "github:moritzbrantner/asset-tooling#8c07cf86e6558b5c65cfadc348d5f44bbee2296a",
-    "@remotion/bundler": "4.0.548",
-    "@remotion/captions": "4.0.548",
-    "@remotion/player": "4.0.548",
-    "@remotion/renderer": "4.0.548",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/captions": "4.0.549",
+    "@remotion/player": "4.0.549",
+    "@remotion/renderer": "4.0.549",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.549"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
