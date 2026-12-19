@@ -30,12 +30,12 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "react-render-budget": "github:moritzbrantner/react-render-budget#954116df5bae38b3dbdcd36d514ec7f43a8dbbad",
     "typescript": "7.0.2",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }
