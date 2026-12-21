@@ -1,0 +1,16 @@
+{
+  "schema": "interactive-videos/asset-requests",
+  "schemaVersion": 1,
+  "project": "clip-insert",
+  "slots": {
+    "harbour": {
+      "clip": {
+        "style": "moenarch-motion@1",
+        "subject": "  Merchant ships   rocking in a harbour at dusk ",
+        "aspect": "4:5",
+        "seconds": 4,
+        "constraints": ["period-plausible rigging", "no recognisable faces"]
+      }
+    }
+  }
+}

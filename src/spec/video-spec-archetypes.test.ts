@@ -23,7 +23,7 @@
 //   conclusion   conclusion/outro                       { heading, takeaway? }
 //
 // SCENE_KINDS lists: title, binnedChart, statement, mediaReveal, comparison, quote, dataPoint,
-// list, conclusion (in that order; the unknown-kind diagnostic names them in that order).
+// list, conclusion, then clip (#19) (in that order; the unknown-kind diagnostic names them in that order).
 // Narration/interaction on these scenes is unchanged (#14 owns narration timing).
 import { readFileSync } from 'node:fs';
 
@@ -64,7 +64,8 @@ function reversedKeys(value: unknown): unknown {
 
 describe('VideoSpec v1 editorial scene kinds', () => {
   it('lists the archetype kinds after the existing ones', () => {
-    expect([...SCENE_KINDS]).toEqual(['title', 'binnedChart', ...ARCHETYPE_KINDS]);
+    // #19 appends the clip insert after the archetypes.
+    expect([...SCENE_KINDS]).toEqual(['title', 'binnedChart', ...ARCHETYPE_KINDS, 'clip']);
   });
 
   it('accepts the scene-gallery fixture and round-trips it byte for byte', () => {

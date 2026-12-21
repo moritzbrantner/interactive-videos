@@ -1,22 +1,24 @@
 import { memo, type CSSProperties } from 'react';
-import { AbsoluteFill, Img } from 'remotion';
+import { AbsoluteFill, Img, OffthreadVideo, Sequence } from 'remotion';
 
 import { Scale } from '@/components/remotion/scale';
 
 import { ContentFrame, Entrance, TextBlock, type MoenarchSceneProps } from './parts';
 
 /**
- * Illustration/media reveal. The image's composition role picks the token treatment (#18): a
- * `hero` fills the frame under a scrim; an `inset` is cropped into a matted, bordered window and
- * pushed in slowly over the scene. Either way an optional caption sits at the bottom.
+ * Illustration/media reveal, and clip insert (#19). The media's composition role picks the token
+ * treatment (#18): a `hero` fills the frame under a scrim; an `inset` is cropped into a matted,
+ * bordered window and (for an image) pushed in slowly over the scene. A clip plays from its trim
+ * point over the scene's planned window, cropped by the same treatment; it brings its own motion.
+ * Either way an optional caption sits at the bottom.
  */
 export const MediaRevealScene = memo(function MediaRevealScene({ scene, tokens, enterFrom }: MoenarchSceneProps) {
   const media = scene.layout.media!;
-  const { fit, focalPoint, scrim, roles } = tokens.media;
+  const { fit, focalPoint, scrim, roles, clip } = tokens.media;
   const treatment = roles[media.role];
   const caption = scene.layout.blocks.find((block) => block.role === 'caption');
   const tint = (opacity: number) => `color-mix(in srgb, ${scrim.color} ${opacity * 100}%, transparent)`;
-  const image: CSSProperties = {
+  const style: CSSProperties = {
     position: 'absolute',
     inset: 0,
     width: '100%',
@@ -24,9 +26,28 @@ export const MediaRevealScene = memo(function MediaRevealScene({ scene, tokens, 
     objectFit: fit,
     objectPosition: `${focalPoint.x * 100}% ${focalPoint.y * 100}%`,
   };
-  const picture = <Img data-moenarch-media="" data-moenarch-media-role={media.role} src={`${import.meta.env.BASE_URL}${media.staticPath}`} alt={media.alt} style={image} />;
+  const src = `${import.meta.env.BASE_URL}${media.staticPath}`;
+  const video = media.video;
+  const picture = video?.window ? (
+    <Sequence from={video.window.from} durationInFrames={video.window.durationInFrames} layout="none">
+      <OffthreadVideo
+        data-moenarch-media=""
+        data-moenarch-media-role={media.role}
+        data-moenarch-clip=""
+        src={src}
+        aria-label={media.alt}
+        trimBefore={video.trimBeforeInFrames}
+        muted={video.audio === 'mute'}
+        volume={video.audio === 'duck' ? clip.duckVolume : 0}
+        style={style}
+      />
+    </Sequence>
+  ) : (
+    <Img data-moenarch-media="" data-moenarch-media-role={media.role} src={src} alt={media.alt} style={style} />
+  );
   const box = treatment.matte?.window;
   const sceneEnd = scene.from + scene.durationInFrames;
+  const motion = video ? null : treatment.motion;
   return (
     <>
       {treatment.matte ? <AbsoluteFill style={{ background: tokens.palette[treatment.matte.color] }} /> : null}
@@ -41,12 +62,12 @@ export const MediaRevealScene = memo(function MediaRevealScene({ scene, tokens, 
           borderRadius: treatment.cornerRadius,
         }}
       >
-        {treatment.motion ? (
+        {motion ? (
           <Scale
             startFrame={enterFrom}
             durationInFrames={Math.max(sceneEnd - enterFrom, 1)}
-            from={treatment.motion.scaleFrom}
-            to={treatment.motion.scaleTo}
+            from={motion.scaleFrom}
+            to={motion.scaleTo}
             style={{ position: 'absolute', inset: 0 }}
           >
             {picture}

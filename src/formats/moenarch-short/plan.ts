@@ -145,6 +145,25 @@ export function planMoenarchShort(spec: VideoSpec, tokens: MoenarchShortTokens =
     }
   }
 
+  // A clip plays over its scene's whole time on screen, transitions included, and must not run
+  // out before the scene leaves (#19). Its window is absolute, so seeking any frame is exact.
+  if (!problems.length) {
+    for (const scene of scenes) {
+      const video = scene.layout.media?.video;
+      if (!video) continue;
+      const enter = transitions.find((transition) => transition.toSceneId === scene.id)?.from ?? scene.from;
+      const outgoing = transitions.find((transition) => transition.fromSceneId === scene.id);
+      const exit = outgoing ? outgoing.from + outgoing.durationInFrames : scene.from + scene.durationInFrames;
+      const needed = video.trimBeforeInFrames + (exit - enter);
+      if (needed > video.clipDurationInFrames) {
+        problems.push(
+          `${scene.id}: clip "${scene.layout.media!.assetId}" has ${video.clipDurationInFrames} frames, but the scene needs ${needed} (trim ${video.trimBeforeInFrames} + ${exit - enter} on screen)`,
+        );
+      }
+      video.window = { from: enter, durationInFrames: exit - enter };
+    }
+  }
+
   const { intro, outro } = tokens.signature;
   if (intro.durationInFrames + outro.durationInFrames > timeline.durationInFrames) {
     problems.push(`the video is shorter than the intro and outro (${intro.durationInFrames + outro.durationInFrames} frames)`);

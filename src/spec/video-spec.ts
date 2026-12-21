@@ -140,6 +140,40 @@ export type MediaRevealScene = SceneBase & {
   payload: { image: string; alt: string; caption?: string; role?: MediaRole };
 };
 
+/**
+ * The measured facts of a normalized video clip (#19), carried in its slot's AssetRef `metadata`
+ * so timing is checked from the spec alone, without reading bytes. They are recorded when a clip
+ * is conformed to its motion style (scripts/clips/add.ts) and checked again on materialization.
+ */
+export type ClipMedia = { width: number; height: number; fps: number; durationInFrames: number; hasAudio: boolean };
+
+/** What happens to a clip's own sound: silenced, or kept quietly under the narration. */
+export const CLIP_AUDIO = ['mute', 'duck'] as const;
+export type ClipAudio = (typeof CLIP_AUDIO)[number];
+
+/**
+ * A short resolved video clip inserted as a scene (#19). `clip` is the id of a `video` asset whose
+ * metadata holds its `ClipMedia`; playback starts `trimStartFrames` (default 0) into the clip when
+ * the scene comes on screen. `role` defaults to `hero`, `audio` to `mute`. Crop, matte and
+ * transitions are the format pack's, as for `mediaReveal`.
+ */
+export type ClipScene = SceneBase & {
+  kind: 'clip';
+  payload: { clip: string; alt: string; caption?: string; role?: MediaRole; trimStartFrames?: number; audio?: ClipAudio };
+};
+
+const CLIP_MEDIA_FIELDS = ['width', 'height', 'fps', 'durationInFrames', 'hasAudio'] as const;
+
+/** The `ClipMedia` in an AssetRef's metadata, or null when it does not hold exactly those facts. */
+export function clipMediaOf(asset: ContentAssetRef): ClipMedia | null {
+  const metadata = asset.metadata;
+  if (Object.keys(metadata).sort().join() !== [...CLIP_MEDIA_FIELDS].sort().join()) return null;
+  const { width, height, fps, durationInFrames, hasAudio } = metadata;
+  const positive = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+  if (!positive(width) || !positive(height) || !positive(fps) || !positive(durationInFrames) || typeof hasAudio !== 'boolean') return null;
+  return { width, height, fps, durationInFrames, hasAudio };
+}
+
 export type ComparisonItem = { label: string; detail: string };
 
 /** Two sides compared; exactly two items. */
@@ -181,7 +215,8 @@ export type Scene =
   | QuoteScene
   | DataPointScene
   | ListScene
-  | ConclusionScene;
+  | ConclusionScene
+  | ClipScene;
 export type SceneKind = Scene['kind'];
 export const SCENE_KINDS: readonly SceneKind[] = [
   'title',
@@ -193,6 +228,7 @@ export const SCENE_KINDS: readonly SceneKind[] = [
   'dataPoint',
   'list',
   'conclusion',
+  'clip',
 ];
 
 export type VideoSpecDiagnostic = { path: string; message: string };
@@ -379,6 +415,17 @@ function normalizePayload(scene: Scene): Scene['payload'] {
     case 'conclusion': {
       const { heading, takeaway } = scene.payload;
       return { heading, ...optional('takeaway', takeaway) };
+    }
+    case 'clip': {
+      const { clip, alt, caption, role, trimStartFrames, audio } = scene.payload;
+      return {
+        clip,
+        alt,
+        ...optional('caption', caption),
+        ...optional('role', role),
+        ...optional('trimStartFrames', trimStartFrames),
+        ...optional('audio', audio),
+      };
     }
   }
 }
@@ -858,6 +905,34 @@ function readScene(
         kind: 'conclusion',
         ...base,
         payload: { heading: string(payload, 'heading'), ...optionalString(payload, 'takeaway') },
+      };
+    }
+    case 'clip': {
+      const payload = r.object(scene.payload, payloadPath, ['clip', 'alt'], ['caption', 'role', 'trimStartFrames', 'audio']);
+      const clip = r.id(payload?.clip, `${payloadPath}.clip`);
+      const role = payload?.role !== undefined ? { role: r.oneOf(payload.role, `${payloadPath}.role`, MEDIA_ROLES, 'media role') } : {};
+      const trim =
+        payload?.trimStartFrames !== undefined ? { trimStartFrames: r.integer(payload.trimStartFrames, `${payloadPath}.trimStartFrames`) } : {};
+      const audio = payload?.audio !== undefined ? { audio: r.oneOf(payload.audio, `${payloadPath}.audio`, CLIP_AUDIO, 'clip audio') } : {};
+      if (clip) {
+        checkAssetKind(r, assets, clip, 'video', `${payloadPath}.clip`);
+        const slot = assets.find((candidate) => candidate.id === clip);
+        const media = slot?.kind === 'video' ? clipMediaOf(slot.asset) : null;
+        if (slot?.kind === 'video' && !media) {
+          r.error(`${payloadPath}.clip`, `video asset "${clip}" needs metadata { ${CLIP_MEDIA_FIELDS.join(', ')} }, recorded when the clip is normalized`);
+        }
+        if (media) {
+          if (media.fps !== fps) r.error(`${payloadPath}.clip`, `video asset "${clip}" runs at ${media.fps} fps, not the output's ${fps} fps`);
+          if ((trim.trimStartFrames ?? 0) >= media.durationInFrames) {
+            r.error(`${payloadPath}.trimStartFrames`, `trims the whole ${media.durationInFrames}-frame clip "${clip}"`);
+          }
+          if (audio.audio === 'duck' && !media.hasAudio) r.error(`${payloadPath}.audio`, `video asset "${clip}" has no sound to duck`);
+        }
+      }
+      return {
+        kind: 'clip',
+        ...base,
+        payload: { clip, alt: string(payload, 'alt'), ...optionalString(payload, 'caption'), ...role, ...trim, ...audio },
       };
     }
   }
