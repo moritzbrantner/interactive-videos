@@ -131,6 +131,10 @@ const tokens = {
         motion: { scaleFrom: 1, scaleTo: 1.06 },
       },
     },
+    // Clip inserts (#19) take the same role treatment, cropped the same way, except the push-in:
+    // a clip brings its own motion. A `duck`ed clip plays its sound at this constant volume
+    // under the narration; a `mute`d one is silent.
+    clip: { duckVolume: 0.25 },
   },
 
   // Editorial scene archetypes. Each archetype draws its payload texts as blocks; a block has a

@@ -8,7 +8,7 @@ import { assetPath } from '@/assets/asset-url';
 // and is never truncated, shrunk or ellipsized. More lines than the block allows, a word longer
 // or wider than a line or more list items than the format allows make the scene unrenderable,
 // and `layoutMoenarchScene` throws naming the scene.
-import type { AssetRef, MediaRole, Scene, SceneKind } from '@/spec/video-spec';
+import { clipMediaOf, type AssetRef, type ClipAudio, type MediaRole, type Scene, type SceneKind } from '@/spec/video-spec';
 
 import type { MoenarchShortTokens } from './tokens';
 
@@ -30,7 +30,19 @@ export type MoenarchTextBlock = {
   runs: MoenarchTextRun[][] | null;
 };
 
-export type MoenarchSceneMedia = { assetId: string; staticPath: string; alt: string; role: MediaRole };
+/**
+ * A clip's playback (#19): from `trimBeforeInFrames` into the clip, over `window` (absolute frames,
+ * set by the plan: the scene's time on screen, transitions included).
+ */
+export type MoenarchSceneVideo = {
+  trimBeforeInFrames: number;
+  clipDurationInFrames: number;
+  audio: ClipAudio;
+  window: { from: number; durationInFrames: number } | null;
+};
+
+/** An image, or with `video` a clip, drawn by the media treatment of its role. */
+export type MoenarchSceneMedia = { assetId: string; staticPath: string; alt: string; role: MediaRole; video?: MoenarchSceneVideo };
 
 export type MoenarchSceneLayout = {
   kind: SceneKind;
@@ -149,13 +161,15 @@ function emphasisRuns(lines: string[], phrase: string): MoenarchTextRun[][] | nu
 
 const PLAYABLE_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'];
 const PLAYABLE_AUDIO_TYPES = ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/mpeg', 'audio/ogg'];
+const PLAYABLE_VIDEO_TYPES = ['video/mp4', 'video/webm'];
+const PLAYABLE: Partial<Record<AssetRef['kind'], string[]>> = { image: PLAYABLE_IMAGE_TYPES, audio: PLAYABLE_AUDIO_TYPES, video: PLAYABLE_VIDEO_TYPES };
 
 /**
- * The served, content-addressed path of an image or audio slot this format can show or play,
- * or null when the browser cannot use its media type.
+ * The served, content-addressed path of an image, audio or video slot this format can show or
+ * play, or null when the browser cannot use its media type.
  */
 export function staticPath(slot: AssetRef): string | null {
-  const playable = slot.kind === 'image' ? PLAYABLE_IMAGE_TYPES : slot.kind === 'audio' ? PLAYABLE_AUDIO_TYPES : [];
+  const playable = PLAYABLE[slot.kind] ?? [];
   return playable.includes(slot.asset.mediaType) ? assetPath(slot.asset.sha256, slot.asset.mediaType) : null;
 }
 
@@ -223,6 +237,24 @@ export function layoutMoenarchScene(
       const path = staticPath(asset!);
       if (path === null) fail(`image "${image}" has media type "${asset!.asset.mediaType}", which ${tokens.id} cannot show`);
       media = { assetId: image, staticPath: path!, alt, role };
+      optional('caption', caption, archetypes.mediaReveal.caption);
+      break;
+    }
+    case 'clip': {
+      // A clip insert (#19) is a media reveal whose media moves: same roles, crop and caption fit.
+      const { clip, alt, caption, role = 'hero', trimStartFrames = 0, audio = 'mute' } = scene.payload;
+      const asset = assets.find((candidate) => candidate.id === clip);
+      const facts = asset?.kind === 'video' ? clipMediaOf(asset.asset) : null;
+      if (!asset || !facts) fail(`"${clip}" is not a video asset with clip metadata`);
+      const path = staticPath(asset!);
+      if (path === null) fail(`clip "${clip}" has media type "${asset!.asset.mediaType}", which ${tokens.id} cannot play`);
+      media = {
+        assetId: clip,
+        staticPath: path!,
+        alt,
+        role,
+        video: { trimBeforeInFrames: trimStartFrames, clipDurationInFrames: facts!.durationInFrames, audio, window: null },
+      };
       optional('caption', caption, archetypes.mediaReveal.caption);
       break;
     }

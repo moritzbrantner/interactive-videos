@@ -1,0 +1,67 @@
+{
+  "specVersion": 2,
+  "project": {
+    "id": "clip-insert",
+    "title": "Clip insert"
+  },
+  "format": {
+    "id": "moenarch-short",
+    "version": 1
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "assets": [
+    {
+      "id": "harbour",
+      "kind": "video",
+      "asset": {
+        "schemaVersion": 1,
+        "kind": "video",
+        "mediaType": "video/mp4",
+        "sha256": "51fbca4bac5bfa2e0cc9a9950dd30952376fa98f4297b4f0dc301325a9041e51",
+        "byteLength": 66585,
+        "metadata": {
+          "durationInFrames": 120,
+          "fps": 30,
+          "hasAudio": true,
+          "height": 900,
+          "width": 720
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "kind": "title",
+      "id": "intro",
+      "durationInFrames": 90,
+      "payload": {
+        "heading": "A clip insert"
+      }
+    },
+    {
+      "kind": "clip",
+      "id": "harbour-shot",
+      "durationInFrames": 90,
+      "payload": {
+        "clip": "harbour",
+        "alt": "Slate and ochre bands drifting across a dark ground",
+        "caption": "Remotion keeps the cut",
+        "role": "inset",
+        "trimStartFrames": 6,
+        "audio": "duck"
+      }
+    },
+    {
+      "kind": "conclusion",
+      "id": "outro",
+      "durationInFrames": 90,
+      "payload": {
+        "heading": "Bounded, resolved, deterministic"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "interactive-videos/clip-library",
+  "schemaVersion": 1,
+  "entries": {
+    "8ffc08a5cbee529072ec6e9073c7f4e1dcc4966cb84725dd4bc53f1c9d7a0c5b": {
+      "request": {
+        "style": "moenarch-motion@1",
+        "subject": "Merchant ships rocking in a harbour at dusk",
+        "aspect": "4:5",
+        "seconds": 4,
+        "constraints": [
+          "no recognisable faces",
+          "period-plausible rigging"
+        ]
+      },
+      "file": "src/assets/fixtures/clip-insert/harbour.mp4",
+      "output": {
+        "mediaType": "video/mp4",
+        "sha256": "51fbca4bac5bfa2e0cc9a9950dd30952376fa98f4297b4f0dc301325a9041e51",
+        "byteLength": 66585
+      },
+      "media": {
+        "width": 720,
+        "height": 900,
+        "fps": 30,
+        "durationInFrames": 120,
+        "hasAudio": true
+      },
+      "origin": {
+        "kind": "footage",
+        "source": "ffmpeg lavfi colour + sine test source (repository-authored fixture)",
+        "license": "repository"
+      }
+    }
+  }
+}

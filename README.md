@@ -146,6 +146,7 @@ lives in `scenes/`:
 | diagram/data point | `dataPoint` | one large figure, what it counts, optional context |
 | list/progression | `list` | up to six items; `ordered` numbers them as steps |
 | conclusion/outro | `conclusion` | the closing line and an optional takeaway |
+| clip insert | `clip` | a short normalized `video` slot in the media reveal's role treatment, trimmed, muted or ducked |
 
 - **Layout** (`layout.ts`, plain TypeScript): `layoutMoenarchScene(scene, tokens, assets)` returns
   the scene's visible text blocks in reading order and its media. Each block wraps greedily at the
@@ -163,6 +164,14 @@ lives in `scenes/`:
   two-line subtitle.
 - **Media**: an `image` slot (VideoSpec v2 AssetRef) is served from its content-addressed path
   `assets/sha256/<digest>`; an image media type the format cannot show is unrenderable.
+- **Clips** (#19): a `clip` scene names a `video` slot whose AssetRef metadata holds the clip's
+  measured facts (`width`, `height`, `fps`, `durationInFrames`, `hasAudio`). The spec rejects a
+  clip at another frame rate than the output; the plan plays it from `trimStartFrames` over the
+  scene's whole time on screen (transitions included) and rejects a clip that would run out.
+  Clips are requested semantically (`{ "clip": { "style": "moenarch-motion@1", "subject", "aspect",
+  "seconds" } }` in the asset-request manifest), normalized into `src/content/clips/library.json`
+  with `bun scripts/clips/add.ts` (ffmpeg: style frame size and rate, exact length) as `generated`
+  or `footage`, and only verified on materialization; no provider runs in the render path.
 - **Motion**: blocks fade in one after another through the installed `Fade` primitive, from the
   first frame their scene is on screen; the pack's token transitions move whole scenes. Scenes read
   no frame, clock or randomness themselves, so a frame renders the same from any previous frame,
@@ -187,7 +196,7 @@ percentiles, and slowest requests; clicking a subtitle term shows a glossary ent
 intent: project identity, format pack id/version, output profile, ordered scenes with a duration
 (or narration audio that sets it), narration cues, asset references, interaction terms and a per-kind semantic payload (v1 kinds:
 `title`, `binnedChart` and the editorial archetypes `statement`, `mediaReveal`, `comparison`,
-`quote`, `dataPoint`, `list`, `conclusion`; see the moenarch-short scene archetypes). The
+`quote`, `dataPoint`, `list`, `conclusion`, and the `clip` insert; see the moenarch-short scene archetypes). The
 archetype kinds are additive inside v1: v1 already rejects unknown kinds, so an older reader
 refuses them instead of misreading them. Layout pixels, easing, typography and renderer details belong to the
 format pack and are not representable in a spec.

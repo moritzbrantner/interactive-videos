@@ -24,4 +24,6 @@ export const MOENARCH_SCENES: Record<Exclude<SceneKind, 'binnedChart'>, Componen
   dataPoint: DataPointScene,
   list: ListScene,
   conclusion: ConclusionScene,
+  // A clip insert (#19) is drawn by the media reveal's role treatment.
+  clip: MediaRevealScene,
 };
