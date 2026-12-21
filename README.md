@@ -148,6 +148,7 @@ lives in `scenes/`:
 | conclusion/outro | `conclusion` | the closing line and an optional takeaway |
 | clip insert | `clip` | a short normalized `video` slot in the media reveal's role treatment, trimmed, muted or ducked |
 | character shot | `character` | a reusable Flat Stories character sheet as `presenter` (with a line), `reaction`, `pointAt` (beside framed content) or `overlay` (in front of or behind content) |
+| 3D shot | `mesh` | a resolved mesh in a `hero`, `inset` or `overhead` framing with a `reveal`, `orbit` or `push` camera, and an optional caption |
 
 - **Layout** (`layout.ts`, plain TypeScript): `layoutMoenarchScene(scene, tokens, assets)` returns
   the scene's visible text blocks in reading order and its media. Each block wraps greedily at the
@@ -187,6 +188,23 @@ lives in `scenes/`:
   entry shares one content-addressed asset. The pack's `character` tokens place the cell per shot
   (mirrored for `side: right`), and the `SpriteSheet` primitive picks the cell from the frame alone,
   starting on the scene's first frame on screen. See `moenarch-character-shots`.
+- **3D shots** (#21): asset-tooling, 3d-lab and video-to-3d own reconstruction, mesh processing,
+  materials and scene semantics; this repository only frames and moves a *resolved* mesh. `bun
+  scripts/meshes/add.ts <name> --from <asset-tooling|3d-lab|video-to-3d> --format
+  <three-d-mesh-json|obj|glb> --repository … --commit … --source … --license … <file>` runs the
+  explicit adapter for that origin and format (`src/assets/mesh-adapters.ts`: positions and
+  triangles only; lines, points, curves, non-triangle primitives and required glTF extensions fail
+  naming the record) into the renderer-neutral `three-d-mesh-json-v1` envelope, writes it to
+  `src/content/meshes/`, records it with its geometry and origin in
+  `src/content/meshes/library.json` and regenerates `src/content/meshes/documents.ts`, which
+  bundles the envelopes by digest. A project names it as `{ "mesh": "amphora" }` in its
+  asset-request manifest and `--lock <project>` writes the `mesh` slot's AssetRef (metadata:
+  `vertices`, `triangles`). Materialization verifies the bytes and re-measures the envelope; the
+  plan refuses a mesh without a bundled envelope, with other geometry than its lock, or above the
+  pack's triangle budget (`tokens.mesh.maxTriangles`; simplify upstream). The installed
+  remotion-primitives `MeshScene` does the projection; the pack's `mesh` tokens map each semantic
+  framing to a box and tilt and each camera to a turn rate and a `Scale` move, opening every shot
+  at the same three-quarter yaw on its first frame on screen. See `moenarch-mesh-shots`.
 - **Motion**: blocks fade in one after another through the installed `Fade` primitive, from the
   first frame their scene is on screen; the pack's token transitions move whole scenes. Scenes read
   no frame, clock or randomness themselves, so a frame renders the same from any previous frame,

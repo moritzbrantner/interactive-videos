@@ -1,4 +1,6 @@
 import { assetPath } from '@/assets/asset-url';
+import { MESH_DOCUMENTS } from '@/content/meshes/documents';
+import { normalizeThreeDMeshDocument, type ThreeDMeshDocument } from '@/lib/remotion/media-contracts';
 // moenarch-short scene layout: which text blocks a scene draws and how each one wraps. Plain
 // TypeScript with no React or Remotion. The plan calls it once per scene, so frame code only draws
 // the planned lines.
@@ -11,7 +13,10 @@ import { assetPath } from '@/assets/asset-url';
 import {
   characterSheetOf,
   clipMediaOf,
+  meshGeometryOf,
   type AssetRef,
+  type MeshCamera,
+  type MeshFraming,
   type CharacterDepth,
   type CharacterShot,
   type ClipAudio,
@@ -77,6 +82,28 @@ export type MoenarchSceneCharacter = {
   startFrame: number | null;
 };
 
+/**
+ * A 3D shot (#21): the locked mesh envelope, the framing's box and tilt, and the camera's turn
+ * rate and scale move. `startFrame` (absolute, set by the plan) is when the primitive's turn
+ * starts, so the shot opens at the token start yaw on the scene's first frame on screen; `scale`
+ * (absolute, set by the plan) is the camera's scale move, null without one.
+ */
+export type MoenarchSceneMesh = {
+  assetId: string;
+  /** The mesh library's envelope with the slot's locked sha256, bundled with the app. */
+  document: ThreeDMeshDocument;
+  alt: string;
+  framing: MeshFraming;
+  camera: MeshCamera;
+  box: MoenarchBox;
+  inset: boolean;
+  tiltDegrees: number;
+  cameraDistance: number;
+  framesPerTurn: number;
+  startFrame: number | null;
+  scale: { from: number; to: number; startFrame: number; durationInFrames: number } | null;
+};
+
 export type MoenarchSceneLayout = {
   kind: SceneKind;
   blocks: MoenarchTextBlock[];
@@ -85,6 +112,8 @@ export type MoenarchSceneLayout = {
   ordered: boolean;
   /** For a character scene (#20). */
   character?: MoenarchSceneCharacter;
+  /** For a mesh scene (#21). */
+  mesh?: MoenarchSceneMesh;
 };
 
 /** Greedy word wrap; null when a single word is longer (or wider) than a line. */
@@ -253,6 +282,7 @@ export function layoutMoenarchScene(
   let media: MoenarchSceneMedia | null = null;
   let ordered = false;
   let character: MoenarchSceneCharacter | undefined;
+  let mesh: MoenarchSceneMesh | undefined;
   switch (scene.kind) {
     case 'title': {
       const fit = archetypes.title;
@@ -337,6 +367,48 @@ export function layoutMoenarchScene(
       };
       break;
     }
+    case 'mesh': {
+      // A 3D shot (#21): the framing and camera presets; the primitive does the projection.
+      const { mesh: id, alt, caption, framing = 'hero', camera = 'reveal' } = scene.payload;
+      const asset = assets.find((candidate) => candidate.id === id);
+      const geometry = asset?.kind === 'mesh' ? meshGeometryOf(asset.asset) : null;
+      if (!asset || !geometry) fail(`"${id}" is not a mesh asset with geometry metadata`);
+      const presets = tokens.mesh;
+      if (geometry!.triangles > presets.maxTriangles) {
+        fail(`mesh "${id}" has ${geometry!.triangles} triangles, above the ${presets.maxTriangles} ${tokens.id} draws; simplify it upstream and re-add it`);
+      }
+      // The envelope is bundled by digest (src/content/meshes/documents.ts); a lock without one, or
+      // one whose geometry is not the locked geometry, cannot be drawn.
+      const raw = Object.hasOwn(MESH_DOCUMENTS, asset!.asset.sha256) ? MESH_DOCUMENTS[asset!.asset.sha256] : undefined;
+      if (raw === undefined) fail(`mesh "${id}" (sha256 ${asset!.asset.sha256}) is not in the mesh library; add it with scripts/meshes/add.ts`);
+      let document: ThreeDMeshDocument;
+      try {
+        document = normalizeThreeDMeshDocument(raw);
+      } catch (error) {
+        return fail(`mesh "${id}" is not a usable mesh envelope: ${(error as Error).message}`);
+      }
+      if (document.vertices.length !== geometry!.vertices || document.indices.length / 3 !== geometry!.triangles) {
+        fail(`mesh "${id}" has ${document.vertices.length} vertices and ${document.indices.length / 3} triangles, not the locked ${geometry!.vertices} and ${geometry!.triangles}`);
+      }
+      const shot = presets.framings[framing];
+      const motion = presets.cameras[camera];
+      mesh = {
+        assetId: id,
+        document,
+        alt,
+        framing,
+        camera,
+        box: { ...shot.box },
+        inset: shot.inset,
+        tiltDegrees: shot.tiltDegrees,
+        cameraDistance: presets.cameraDistance,
+        framesPerTurn: motion.framesPerTurn,
+        startFrame: null,
+        scale: null,
+      };
+      optional('caption', caption, archetypes.mediaReveal.caption);
+      break;
+    }
     case 'comparison': {
       const fit = archetypes.comparison;
       if (scene.payload.items.length !== 2) fail('a comparison needs exactly 2 items');
@@ -383,5 +455,5 @@ export function layoutMoenarchScene(
     default:
       fail(`${scene.kind} scenes are not part of ${tokens.id} v${tokens.version}`);
   }
-  return { kind: scene.kind, blocks, media, ordered, ...(character ? { character } : {}) };
+  return { kind: scene.kind, blocks, media, ordered, ...(character ? { character } : {}), ...(mesh ? { mesh } : {}) };
 }

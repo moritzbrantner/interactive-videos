@@ -1,0 +1,68 @@
+{
+  "specVersion": 2,
+  "project": {
+    "id": "moenarch-mesh-shots",
+    "title": "Moenarch 3D shots"
+  },
+  "format": {
+    "id": "moenarch-short",
+    "version": 1
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "assets": [
+    {
+      "id": "amphora",
+      "kind": "mesh",
+      "asset": {
+        "schemaVersion": 1,
+        "kind": "mesh",
+        "mediaType": "application/vnd.moritzbrantner.three-d.mesh+json",
+        "sha256": "c7d8d3db84148034924fd4ff14f7af26ef95f5302aa24de8937d0e63121163a0",
+        "byteLength": 12730,
+        "metadata": {
+          "triangles": 576,
+          "vertices": 290
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "kind": "mesh",
+      "id": "reveal",
+      "durationInFrames": 90,
+      "payload": {
+        "mesh": "amphora",
+        "alt": "A storage amphora turning slowly into view",
+        "camera": "reveal"
+      }
+    },
+    {
+      "kind": "mesh",
+      "id": "orbit",
+      "durationInFrames": 120,
+      "payload": {
+        "mesh": "amphora",
+        "alt": "The amphora circled in a framed window",
+        "caption": "One resolved mesh, any number of shots",
+        "framing": "inset",
+        "camera": "orbit"
+      }
+    },
+    {
+      "kind": "mesh",
+      "id": "push",
+      "durationInFrames": 90,
+      "payload": {
+        "mesh": "amphora",
+        "alt": "The amphora seen from above as the camera moves in",
+        "framing": "overhead",
+        "camera": "push"
+      }
+    }
+  ]
+}

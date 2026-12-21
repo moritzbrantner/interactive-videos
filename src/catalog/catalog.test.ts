@@ -29,6 +29,8 @@ describe('project catalog', () => {
       { id: 'moenarch-materialized-audio', title: 'Moenarch materialized audio' },
       // #20: one Flat Stories character in the four house-style character shots.
       { id: 'moenarch-character-shots', title: 'Moenarch character shots' },
+      // #21: one resolved mesh in the three framings and camera motions.
+      { id: 'moenarch-mesh-shots', title: 'Moenarch 3D shots' },
       // #82: the Seven Councils pilot, Nicaea I.
       { id: 'council-nicaea-325', title: 'The First Council of Nicaea (325)' },
     ]);

@@ -17,6 +17,7 @@
         "remotion": "4.0.549",
       },
       "devDependencies": {
+        "@gltf-transform/core": "^4.5.1",
         "@playwright/test": "1.66.1",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",

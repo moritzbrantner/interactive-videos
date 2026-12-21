@@ -79,7 +79,7 @@ describe('VideoSpec v1', () => {
         path: '$.scenes[0].kind',
         // #13 adds the editorial scene archetypes to v1 (additive kinds; see video-spec-archetypes.test.ts).
         message:
-          'unknown scene kind "flatStoriesCharacter"; v1 supports title, binnedChart, statement, mediaReveal, comparison, quote, dataPoint, list, conclusion, clip, character',
+          'unknown scene kind "flatStoriesCharacter"; v1 supports title, binnedChart, statement, mediaReveal, comparison, quote, dataPoint, list, conclusion, clip, character, mesh',
       },
     ]);
 

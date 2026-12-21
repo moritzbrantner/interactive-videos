@@ -8,6 +8,7 @@ import catalogTitleCard from '@/spec/fixtures/catalog-title-card.videospec.json'
 import councilNicaea325 from '@/spec/fixtures/council-nicaea-325.videospec.json';
 import interactiveShowcase from '@/spec/fixtures/interactive-showcase.videospec.json';
 import moenarchCharacterShots from '@/spec/fixtures/moenarch-character-shots.videospec.json';
+import moenarchMeshShots from '@/spec/fixtures/moenarch-mesh-shots.videospec.json';
 import moenarchMaterializedAudio from '@/spec/fixtures/moenarch-materialized-audio.videospec.json';
 import moenarchNarration from '@/spec/fixtures/moenarch-narration.videospec.json';
 import moenarchSceneGallery from '@/spec/fixtures/moenarch-scene-gallery.videospec.json';
@@ -46,6 +47,10 @@ export const catalog = createCatalog(
     // #20: one reusable Flat Stories character (sidecar moenarch-character-shots.asset-requests.json,
     // src/content/characters/library.json) in the four house-style character shots.
     { spec: moenarchCharacterShots, format: moenarchShort() },
+    // #21: one resolved mesh (asset-tooling revolve, adapted from OBJ; sidecar
+    // moenarch-mesh-shots.asset-requests.json, src/content/meshes/library.json) in the three
+    // framings and camera motions.
+    { spec: moenarchMeshShots, format: moenarchShort() },
     // #82: Seven Councils pilot, Nicaea I. Committed Kokoro narration (sidecar
     // council-nicaea-325.asset-requests.json, ADR 0002), selectable English subtitles, and
     // German and Spanish translations on the English cue timing (#84), and browser-only context

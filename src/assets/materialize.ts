@@ -32,6 +32,11 @@
 // names an entry of the character library, a sheet packed from exported Flat Stories frames. Its
 // bytes and sheet facts (the lock's metadata) are verified like a clip's.
 //
+// A `mesh` slot is a *mesh* (#21, meshes.ts): `{ "mesh": "<name>" }` names an entry of the mesh
+// library, a resolved mesh adapted into the `three-d-mesh-json-v1` envelope. Its bytes are verified
+// like a character's, and the envelope itself is read and measured: a file that is not the
+// envelope, has no triangles or does not have the locked geometry fails here, before any render.
+//
 // Only the deterministic, in-process operations are registered by default; no subprocess, network,
 // model or generation backend is reachable from this module (render.architecture.test.ts). The
 // render CLI and the Vite build call it before resolving or emitting assets; format packs and the
@@ -68,6 +73,7 @@ import {
   type IllustrationOrigin,
 } from './illustrations';
 import { characterRequestKey, loadCharacterLibrary, type CharacterLibrary, type CharacterOrigin } from './characters';
+import { loadMeshLibrary, measureMeshDocument, meshRequestKey, type MeshLibrary, type MeshOrigin } from './meshes';
 import { clipKey, loadClipLibrary, normalizeClipRequest, type ClipLibrary, type ClipOrigin } from './video-clips';
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -121,6 +127,8 @@ export type MaterializedSlot = {
   clip?: { key: string; origin: ClipOrigin };
   /** For a character slot (#20): the library key and the Flat Stories export it came from. */
   character?: { key: string; origin: CharacterOrigin };
+  /** For a mesh slot (#21): the library key and the repository that resolved the mesh. */
+  mesh?: { key: string; origin: MeshOrigin };
 };
 
 export type MaterializeErrorReason = 'invalid-requests' | 'unknown-operation' | 'asset-lock-mismatch' | 'materialize-failed';
@@ -147,6 +155,8 @@ export type MaterializeEnvironment = {
   clips?: () => ClipLibrary;
   /** The character library (#20); defaults to the checked-in src/content/characters/library.json. */
   characters?: () => CharacterLibrary;
+  /** The mesh library (#21); defaults to the checked-in src/content/meshes/library.json. */
+  meshes?: () => MeshLibrary;
 };
 
 type Json = Record<string, unknown>;
@@ -157,7 +167,15 @@ type CommittedRequest = { kind: 'committed'; path: string; operation: { id: stri
 type IllustrationSlotRequest = { kind: 'illustration'; key: string };
 type ClipSlotRequest = { kind: 'clip'; key: string };
 type CharacterSlotRequest = { kind: 'character'; key: string };
-type SlotRequest = OperationRequest | LocalRequest | CommittedRequest | IllustrationSlotRequest | ClipSlotRequest | CharacterSlotRequest;
+type MeshSlotRequest = { kind: 'mesh'; key: string };
+type SlotRequest =
+  | OperationRequest
+  | LocalRequest
+  | CommittedRequest
+  | IllustrationSlotRequest
+  | ClipSlotRequest
+  | CharacterSlotRequest
+  | MeshSlotRequest;
 
 const COMMITTED_FIELDS = ['committed', 'operation', 'adapter', 'parameters', 'inputs', 'evidence'];
 const COMMITTED_REQUIRED = ['committed', 'operation', 'adapter', 'parameters'];
@@ -256,6 +274,19 @@ function parseRequests(projectId: string, spec: VideoSpec, manifest: unknown): M
         requests.set(id, { kind: 'character', key: characterRequestKey(entry.character) });
       } catch (error) {
         throw invalid(id, `the character request for slot "${id}": ${(error as Error).message}`);
+      }
+      continue;
+    }
+
+    if (Object.hasOwn(entry, 'mesh')) {
+      const extra = Object.keys(entry).filter((key) => key !== 'mesh');
+      if (extra.length > 0) throw invalid(id, `the mesh request for slot "${id}" has unknown fields ${extra.join(', ')}`);
+      const slot = spec.assets.find((candidate) => candidate.id === id)!;
+      if (slot.kind !== 'mesh') throw invalid(id, `slot "${id}" is ${slot.kind === 'audio' || slot.kind === 'image' ? 'an' : 'a'} ${slot.kind} slot; a mesh fills a mesh slot`);
+      try {
+        requests.set(id, { kind: 'mesh', key: meshRequestKey(entry.mesh) });
+      } catch (error) {
+        throw invalid(id, `the mesh request for slot "${id}": ${(error as Error).message}`);
       }
       continue;
     }
@@ -377,7 +408,9 @@ async function materializeLocal(
   lock: ContentAssetRef,
   path: string,
   environment: MaterializeEnvironment,
-  what: 'local source' | 'committed file' | 'illustration file' | 'clip file' | 'character sheet' = 'local source',
+  what: 'local source' | 'committed file' | 'illustration file' | 'clip file' | 'character sheet' | 'mesh file' = 'local source',
+  /** Checks the lock-equal bytes before they are stored; throws a Failure to refuse them. */
+  inspect?: (bytes: Buffer) => void,
 ) {
   const sourceRoot = realpathSync(environment.sourceRoot);
   const absolute = resolve(sourceRoot, path);
@@ -404,6 +437,7 @@ async function materializeLocal(
   if (actual.sha256 !== lock.sha256 || actual.byteLength !== lock.byteLength) {
     throw lockMismatch(projectId, slotId, lock, actual, ` from ${path}`);
   }
+  inspect?.(bytes);
   await storeAssetObject(environment.root, { bytes, kind: lock.kind, mediaType: lock.mediaType, metadata: lock.metadata as never });
 }
 
@@ -472,6 +506,7 @@ export async function materializeProject(projectId: string, environment: Materia
     let library: IllustrationLibrary | undefined;
     let clips: ClipLibrary | undefined;
     let characters: CharacterLibrary | undefined;
+    let meshes: MeshLibrary | undefined;
     const local = (slot: { id: string; kind: AssetKind; asset: ContentAssetRef }): MaterializedSlot => ({
       id: slot.id,
       kind: slot.kind,
@@ -611,6 +646,50 @@ export async function materializeProject(projectId: string, environment: Materia
           }
           await materializeLocal(projectId, slotId, slot.asset, entry.file, environment, 'character sheet');
           results.set(slotId, { ...local(slot), character: { key: request.key, origin: entry.origin } });
+          continue;
+        }
+        if (request.kind === 'mesh') {
+          // A library entry satisfies the request: a resolved mesh adapted into the mesh envelope.
+          try {
+            meshes ??= (environment.meshes ?? loadMeshLibrary)();
+          } catch (error) {
+            throw new Failure('invalid-requests', slotId, `${projectId}: unreadable mesh library: ${(error as Error).message}`);
+          }
+          const entry = meshes.entries.get(request.key);
+          if (!entry) {
+            throw new Failure(
+              'materialize-failed',
+              slotId,
+              `${projectId}: mesh slot "${slotId}" names ${request.key}, which is not in the mesh library; add the resolved mesh with \`bun scripts/meshes/add.ts ${request.key} --from … --format … <file>\``,
+            );
+          }
+          if (entry.output.sha256 !== slot.asset.sha256 || entry.output.byteLength !== slot.asset.byteLength) {
+            throw lockMismatch(projectId, slotId, slot.asset, entry.output, ` from mesh ${request.key}`);
+          }
+          const relock = `re-lock the spec with \`bun scripts/meshes/add.ts --lock ${projectId}\``;
+          if (entry.output.mediaType !== slot.asset.mediaType || canonical(entry.geometry) !== canonical(slot.asset.metadata)) {
+            throw new Failure(
+              'asset-lock-mismatch',
+              slotId,
+              `${projectId}: mesh slot "${slotId}" locks ${slot.asset.mediaType} ${canonical(slot.asset.metadata)}, but mesh ${request.key} is ${entry.output.mediaType} ${canonical(entry.geometry)}; ${relock}`,
+            );
+          }
+          await materializeLocal(projectId, slotId, slot.asset, entry.file, environment, 'mesh file', (bytes) => {
+            let measured;
+            try {
+              measured = measureMeshDocument(bytes);
+            } catch (error) {
+              throw new Failure('materialize-failed', slotId, `${projectId}: mesh slot "${slotId}" (${entry.file}) is unusable geometry: ${(error as Error).message}`);
+            }
+            if (canonical(measured) !== canonical(entry.geometry)) {
+              throw new Failure(
+                'materialize-failed',
+                slotId,
+                `${projectId}: mesh slot "${slotId}" (${entry.file}) has ${canonical(measured)}, but the library records ${canonical(entry.geometry)}; re-add it with scripts/meshes/add.ts and ${relock}`,
+              );
+            }
+          });
+          results.set(slotId, { ...local(slot), mesh: { key: request.key, origin: entry.origin } });
           continue;
         }
         const operation = registered.get(slotId)!;

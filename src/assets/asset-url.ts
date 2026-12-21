@@ -17,6 +17,7 @@ const EXTENSIONS: Record<string, string> = {
   'video/mp4': 'mp4',
   'video/webm': 'webm',
   'application/json': 'json',
+  'application/vnd.moritzbrantner.three-d.mesh+json': 'json',
 };
 
 /** File extension for a media type; `bin` for types without a known one. */

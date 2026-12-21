@@ -64,8 +64,8 @@ function reversedKeys(value: unknown): unknown {
 
 describe('VideoSpec v1 editorial scene kinds', () => {
   it('lists the archetype kinds after the existing ones', () => {
-    // #19 appends the clip insert after the archetypes, #20 the Flat Stories character shot.
-    expect([...SCENE_KINDS]).toEqual(['title', 'binnedChart', ...ARCHETYPE_KINDS, 'clip', 'character']);
+    // #19 appends the clip insert after the archetypes, #20 the Flat Stories character shot, #21 the 3D shot.
+    expect([...SCENE_KINDS]).toEqual(['title', 'binnedChart', ...ARCHETYPE_KINDS, 'clip', 'character', 'mesh']);
   });
 
   it('accepts the scene-gallery fixture and round-trips it byte for byte', () => {

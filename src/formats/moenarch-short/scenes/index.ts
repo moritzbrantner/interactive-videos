@@ -8,6 +8,7 @@ import { ConclusionScene } from './conclusion';
 import { DataPointScene } from './data-point';
 import { ListScene } from './list';
 import { MediaRevealScene } from './media-reveal';
+import { MeshShotScene } from './mesh';
 import type { MoenarchSceneProps } from './parts';
 import { QuoteScene } from './quote';
 import { StatementScene } from './statement';
@@ -29,4 +30,6 @@ export const MOENARCH_SCENES: Record<Exclude<SceneKind, 'binnedChart'>, Componen
   clip: MediaRevealScene,
   // A Flat Stories character shot (#20).
   character: CharacterScene,
+  // A 3D shot of a resolved mesh (#21).
+  mesh: MeshShotScene,
 };
