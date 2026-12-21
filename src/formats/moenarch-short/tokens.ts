@@ -117,7 +117,20 @@ const tokens = {
     fit: 'cover',
     focalPoint: { x: 0.5, y: 0.4 },
     scrim: { color: '#15171b', opacityTop: 0, opacityBottom: 0.72 },
-    cornerRadius: 0,
+    // Deterministic treatment per composition role (#18), applied to the materialized image here,
+    // never asked of an image provider. `hero` is the full-frame reveal above, unchanged. `inset`
+    // crops the image (fit/focal point above) into a 4:5 window matted on the surface colour, with
+    // a rule-coloured border and a slow push-in over the scene (scale, 1 = no motion). The window
+    // (648 × 808) ends above the tallest caption (four body lines at the content frame's bottom).
+    roles: {
+      hero: { matte: null, border: null, cornerRadius: 0, motion: null },
+      inset: {
+        matte: { color: 'surface', window: { top: 264, right: 216, bottom: 848, left: 216 } },
+        border: { width: 4, color: 'rule' },
+        cornerRadius: 12,
+        motion: { scaleFrom: 1, scaleTo: 1.06 },
+      },
+    },
   },
 
   // Editorial scene archetypes. Each archetype draws its payload texts as blocks; a block has a

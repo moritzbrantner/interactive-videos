@@ -8,7 +8,7 @@ import { assetPath } from '@/assets/asset-url';
 // and is never truncated, shrunk or ellipsized. More lines than the block allows, a word longer
 // or wider than a line or more list items than the format allows make the scene unrenderable,
 // and `layoutMoenarchScene` throws naming the scene.
-import type { AssetRef, Scene, SceneKind } from '@/spec/video-spec';
+import type { AssetRef, MediaRole, Scene, SceneKind } from '@/spec/video-spec';
 
 import type { MoenarchShortTokens } from './tokens';
 
@@ -30,7 +30,7 @@ export type MoenarchTextBlock = {
   runs: MoenarchTextRun[][] | null;
 };
 
-export type MoenarchSceneMedia = { assetId: string; staticPath: string; alt: string };
+export type MoenarchSceneMedia = { assetId: string; staticPath: string; alt: string; role: MediaRole };
 
 export type MoenarchSceneLayout = {
   kind: SceneKind;
@@ -217,12 +217,12 @@ export function layoutMoenarchScene(
       break;
     }
     case 'mediaReveal': {
-      const { image, alt, caption } = scene.payload;
+      const { image, alt, caption, role = 'hero' } = scene.payload;
       const asset = assets.find((candidate) => candidate.id === image);
       if (!asset || asset.kind !== 'image') fail(`"${image}" is not an image asset`);
       const path = staticPath(asset!);
       if (path === null) fail(`image "${image}" has media type "${asset!.asset.mediaType}", which ${tokens.id} cannot show`);
-      media = { assetId: image, staticPath: path!, alt };
+      media = { assetId: image, staticPath: path!, alt, role };
       optional('caption', caption, archetypes.mediaReveal.caption);
       break;
     }
