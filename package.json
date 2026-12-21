@@ -16,9 +16,9 @@
     "narration:regenerate": "bun scripts/narration/regenerate-nicaea-325.ts"
   },
   "dependencies": {
-    "@moritzbrantner/charts": "github:moritzbrantner/charts#f885a98491ed8c6311c9783ff19928d30e872ab2",
-    "@moritzbrantner/tables": "github:moritzbrantner/tables#f7d66e5bab7caaaca3cee70a9ec6c5339c1a44a5",
-    "asset-tooling": "github:moritzbrantner/asset-tooling#cc04078f7508466f346c0f485d44fba84a288c9f",
+    "@moritzbrantner/charts": "github:moritzbrantner/charts#09e8c62cff547660ed80713dd3ad96048d182755",
+    "@moritzbrantner/tables": "github:moritzbrantner/tables#4f24b536086c3edf51b781f6ea9dfd2f686d2506",
+    "asset-tooling": "github:moritzbrantner/asset-tooling#2a939b869551ea01e787c3d9320e41f1851f27f3",
     "@remotion/bundler": "4.0.549",
     "@remotion/captions": "4.0.549",
     "@remotion/player": "4.0.549",
