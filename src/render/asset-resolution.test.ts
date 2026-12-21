@@ -173,9 +173,14 @@ describe('content-addressed store', () => {
   });
 });
 
-/** #17: slots produced by an asset-tooling operation request come from materialization, not the source import. */
-const isOperationSlot = (projectId: string, slotId: string) =>
-  Boolean((loadAssetRequests(projectId) as Json | undefined)?.slots?.[slotId]?.operation);
+/**
+ * #17: slots produced by an asset-tooling operation request come from materialization, not the
+ * source import; so do #20 character slots, from the character library.
+ */
+const isOperationSlot = (projectId: string, slotId: string) => {
+  const request = (loadAssetRequests(projectId) as Json | undefined)?.slots?.[slotId];
+  return Boolean(request?.operation ?? request?.character);
+};
 
 describe('importSourceAssets (clean checkout → filled store)', () => {
   let store: string;

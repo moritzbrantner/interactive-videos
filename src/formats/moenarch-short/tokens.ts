@@ -137,6 +137,43 @@ const tokens = {
     clip: { duckVolume: 0.25 },
   },
 
+  // Flat Stories character shots (#20). Boxes are { left, top, width, height } on the 1080 × 1920
+  // frame for a character on the left; `side: right` mirrors every box. The character's sheet cell
+  // is fitted inside its box (scaled to fit, whole pixels), standing on the box's bottom and
+  // against its outer edge (centred in a reaction). Its feet may reach the subtitle band; text
+  // never does. Content is framed like an `inset` media role (matte, border, corners) in its own
+  // window, or fills the frame like a `hero` in a foreground overlay. A text box is where the
+  // shot's text block starts; its style, density and width bound the wrap like any archetype's.
+  character: {
+    presenter: {
+      character: { left: 48, top: 840, width: 620, height: 696 },
+      content: null,
+      text: { left: 96, top: 264, width: 840, style: 'statement', maxCharsPerLine: 18, maxLines: 5 },
+    },
+    reaction: {
+      character: { left: 120, top: 600, width: 840, height: 936 },
+      content: null,
+      text: { left: 96, top: 264, width: 840, style: 'heading', maxCharsPerLine: 22, maxLines: 2 },
+    },
+    pointAt: {
+      character: { left: 24, top: 960, width: 500, height: 576 },
+      content: { left: 352, top: 264, width: 584, height: 696 },
+      text: { left: 536, top: 1000, width: 400, style: 'body', maxCharsPerLine: 14, maxLines: 4 },
+    },
+    overlay: {
+      foreground: {
+        character: { left: 24, top: 968, width: 500, height: 568 },
+        content: null,
+        text: { left: 536, top: 1060, width: 400, style: 'body', maxCharsPerLine: 14, maxLines: 4 },
+      },
+      background: {
+        character: { left: 24, top: 440, width: 760, height: 864 },
+        content: { left: 400, top: 880, width: 536, height: 456 },
+        text: { left: 96, top: 264, width: 840, style: 'heading', maxCharsPerLine: 22, maxLines: 2 },
+      },
+    },
+  },
+
   // Editorial scene archetypes. Each archetype draws its payload texts as blocks; a block has a
   // text style and a density (characters per line, lines). Text wraps greedily at the density and
   // is never truncated or shrunk: text over a block's density, or a list longer than `maxItems`,

@@ -1,0 +1,9 @@
+{
+  "schema": "interactive-videos/asset-requests",
+  "schemaVersion": 1,
+  "project": "moenarch-character-shots",
+  "slots": {
+    "nova": { "character": "nova/hello" },
+    "exhibit": { "local": "public/fixtures/scene-gallery/media-reveal.png" }
+  }
+}

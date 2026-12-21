@@ -1,0 +1,8 @@
+{
+  "schema": "interactive-videos/asset-requests",
+  "schemaVersion": 1,
+  "project": "character-reuse",
+  "slots": {
+    "host": { "character": "nova/hello" }
+  }
+}

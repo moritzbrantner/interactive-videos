@@ -28,6 +28,10 @@
 // bytes are verified against the lock, and its measured facts (`media`) must equal the lock's
 // metadata, so a clip that does not fit its request or its scenes fails here, before any render.
 //
+// An `image` slot may be a *character* (#20, characters.ts): `{ "character": "<name>/<animation>" }`
+// names an entry of the character library, a sheet packed from exported Flat Stories frames. Its
+// bytes and sheet facts (the lock's metadata) are verified like a clip's.
+//
 // Only the deterministic, in-process operations are registered by default; no subprocess, network,
 // model or generation backend is reachable from this module (render.architecture.test.ts). The
 // render CLI and the Vite build call it before resolving or emitting assets; format packs and the
@@ -63,6 +67,7 @@ import {
   type IllustrationLibrary,
   type IllustrationOrigin,
 } from './illustrations';
+import { characterRequestKey, loadCharacterLibrary, type CharacterLibrary, type CharacterOrigin } from './characters';
 import { clipKey, loadClipLibrary, normalizeClipRequest, type ClipLibrary, type ClipOrigin } from './video-clips';
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -114,6 +119,8 @@ export type MaterializedSlot = {
   illustration?: { key: string; origin: IllustrationOrigin };
   /** For a clip slot (#19): the normalized request's key and the library entry's origin. */
   clip?: { key: string; origin: ClipOrigin };
+  /** For a character slot (#20): the library key and the Flat Stories export it came from. */
+  character?: { key: string; origin: CharacterOrigin };
 };
 
 export type MaterializeErrorReason = 'invalid-requests' | 'unknown-operation' | 'asset-lock-mismatch' | 'materialize-failed';
@@ -138,6 +145,8 @@ export type MaterializeEnvironment = {
   illustrations?: () => IllustrationLibrary;
   /** The clip library (#19); defaults to the checked-in src/content/clips/library.json. */
   clips?: () => ClipLibrary;
+  /** The character library (#20); defaults to the checked-in src/content/characters/library.json. */
+  characters?: () => CharacterLibrary;
 };
 
 type Json = Record<string, unknown>;
@@ -147,7 +156,8 @@ type LocalRequest = { kind: 'local'; path: string };
 type CommittedRequest = { kind: 'committed'; path: string; operation: { id: string; version: string } };
 type IllustrationSlotRequest = { kind: 'illustration'; key: string };
 type ClipSlotRequest = { kind: 'clip'; key: string };
-type SlotRequest = OperationRequest | LocalRequest | CommittedRequest | IllustrationSlotRequest | ClipSlotRequest;
+type CharacterSlotRequest = { kind: 'character'; key: string };
+type SlotRequest = OperationRequest | LocalRequest | CommittedRequest | IllustrationSlotRequest | ClipSlotRequest | CharacterSlotRequest;
 
 const COMMITTED_FIELDS = ['committed', 'operation', 'adapter', 'parameters', 'inputs', 'evidence'];
 const COMMITTED_REQUIRED = ['committed', 'operation', 'adapter', 'parameters'];
@@ -234,6 +244,19 @@ function parseRequests(projectId: string, spec: VideoSpec, manifest: unknown): M
         throw invalid(id, `the clip request for slot "${id}": ${(error as Error).message}`);
       }
       requests.set(id, { kind: 'clip', key: clipKey(request) });
+      continue;
+    }
+
+    if (Object.hasOwn(entry, 'character')) {
+      const extra = Object.keys(entry).filter((key) => key !== 'character');
+      if (extra.length > 0) throw invalid(id, `the character request for slot "${id}" has unknown fields ${extra.join(', ')}`);
+      const slot = spec.assets.find((candidate) => candidate.id === id)!;
+      if (slot.kind !== 'image') throw invalid(id, `slot "${id}" is ${slot.kind === 'audio' ? 'an' : 'a'} ${slot.kind} slot; a character sheet fills an image slot`);
+      try {
+        requests.set(id, { kind: 'character', key: characterRequestKey(entry.character) });
+      } catch (error) {
+        throw invalid(id, `the character request for slot "${id}": ${(error as Error).message}`);
+      }
       continue;
     }
 
@@ -354,7 +377,7 @@ async function materializeLocal(
   lock: ContentAssetRef,
   path: string,
   environment: MaterializeEnvironment,
-  what: 'local source' | 'committed file' | 'illustration file' | 'clip file' = 'local source',
+  what: 'local source' | 'committed file' | 'illustration file' | 'clip file' | 'character sheet' = 'local source',
 ) {
   const sourceRoot = realpathSync(environment.sourceRoot);
   const absolute = resolve(sourceRoot, path);
@@ -448,6 +471,7 @@ export async function materializeProject(projectId: string, environment: Materia
     const results = new Map<string, MaterializedSlot>();
     let library: IllustrationLibrary | undefined;
     let clips: ClipLibrary | undefined;
+    let characters: CharacterLibrary | undefined;
     const local = (slot: { id: string; kind: AssetKind; asset: ContentAssetRef }): MaterializedSlot => ({
       id: slot.id,
       kind: slot.kind,
@@ -558,6 +582,35 @@ export async function materializeProject(projectId: string, environment: Materia
             asset: slot.asset,
             clip: { key: request.key, origin: entry.origin },
           });
+          continue;
+        }
+        if (request.kind === 'character') {
+          // A library entry satisfies the request: a sheet packed from exported Flat Stories frames.
+          try {
+            characters ??= (environment.characters ?? loadCharacterLibrary)();
+          } catch (error) {
+            throw new Failure('invalid-requests', slotId, `${projectId}: unreadable character library: ${(error as Error).message}`);
+          }
+          const entry = characters.entries.get(request.key);
+          if (!entry) {
+            throw new Failure(
+              'materialize-failed',
+              slotId,
+              `${projectId}: character slot "${slotId}" names ${request.key}, which is not in the character library; add its Flat Stories export with \`bun scripts/characters/add.ts ${request.key} <frame.svg>…\``,
+            );
+          }
+          if (entry.output.sha256 !== slot.asset.sha256 || entry.output.byteLength !== slot.asset.byteLength) {
+            throw lockMismatch(projectId, slotId, slot.asset, entry.output, ` from character ${request.key}`);
+          }
+          if (entry.output.mediaType !== slot.asset.mediaType || canonical(entry.sheet) !== canonical(slot.asset.metadata)) {
+            throw new Failure(
+              'asset-lock-mismatch',
+              slotId,
+              `${projectId}: character slot "${slotId}" locks ${slot.asset.mediaType} ${canonical(slot.asset.metadata)}, but character ${request.key} is ${entry.output.mediaType} ${canonical(entry.sheet)}; re-lock the spec with \`bun scripts/characters/add.ts --lock ${projectId}\``,
+            );
+          }
+          await materializeLocal(projectId, slotId, slot.asset, entry.file, environment, 'character sheet');
+          results.set(slotId, { ...local(slot), character: { key: request.key, origin: entry.origin } });
           continue;
         }
         const operation = registered.get(slotId)!;

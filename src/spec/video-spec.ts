@@ -174,6 +174,61 @@ export function clipMediaOf(asset: ContentAssetRef): ClipMedia | null {
   return { width, height, fps, durationInFrames, hasAudio };
 }
 
+/**
+ * The facts of a Flat Stories character sheet (#20), carried in its `image` slot's AssetRef
+ * `metadata`: the sheet packs `frames` exported Flat Stories frames of `frameWidth` × `frameHeight`
+ * into a grid of `columns`, sampled at `fps` (at most the output's). A `loop`ing animation repeats;
+ * otherwise it holds its last frame. Recorded by scripts/characters/add.ts, checked on materialization.
+ */
+export type CharacterSheet = { frameWidth: number; frameHeight: number; frames: number; columns: number; fps: number; loop: boolean };
+
+/** House-style character shots (#20); the format pack owns where each one puts the character. */
+export const CHARACTER_SHOTS = ['presenter', 'reaction', 'pointAt', 'overlay'] as const;
+export type CharacterShot = (typeof CHARACTER_SHOTS)[number];
+export const CHARACTER_SIDES = ['left', 'right'] as const;
+export type CharacterSide = (typeof CHARACTER_SIDES)[number];
+export const CHARACTER_DEPTHS = ['foreground', 'background'] as const;
+export type CharacterDepth = (typeof CHARACTER_DEPTHS)[number];
+
+/**
+ * A reusable Flat Stories character animation in a shot (#20). `character` is the id of an `image`
+ * asset with `CharacterSheet` metadata; it plays from the first frame the scene is on screen.
+ * - `presenter`: the character beside a line of `text` (required).
+ * - `reaction`: the character large, with an optional short `text`.
+ * - `pointAt`: the character beside framed `content`, with an optional `text` caption.
+ * - `overlay`: `content` fills the frame with the character in front of it (`depth` foreground,
+ *   the default), or the character stands behind framed `content` (`background`); optional `text`.
+ * `side` (default `left`) places the character in every shot but `reaction`, which centres it.
+ * Rig, pose and animation semantics stay in Flat Stories; the spec only times and places a sheet.
+ */
+export type CharacterScene = SceneBase & {
+  kind: 'character';
+  payload: {
+    character: string;
+    alt: string;
+    shot: CharacterShot;
+    text?: string;
+    content?: { image: string; alt: string };
+    side?: CharacterSide;
+    depth?: CharacterDepth;
+  };
+};
+
+const CHARACTER_SHEET_FIELDS = ['frameWidth', 'frameHeight', 'frames', 'columns', 'fps', 'loop'] as const;
+
+/** The `CharacterSheet` in an AssetRef's metadata, or null when it does not hold exactly those facts. */
+export function characterSheetOf(asset: ContentAssetRef): CharacterSheet | null {
+  const metadata = asset.metadata;
+  if (Object.keys(metadata).sort().join() !== [...CHARACTER_SHEET_FIELDS].sort().join()) return null;
+  const { frameWidth, frameHeight, frames, columns, fps, loop } = metadata;
+  const positive = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+  if (!positive(frameWidth) || !positive(frameHeight) || !positive(frames) || !positive(columns) || !positive(fps) || typeof loop !== 'boolean') {
+    return null;
+  }
+  if (columns > frames) return null;
+  return { frameWidth, frameHeight, frames, columns, fps, loop };
+}
+
 export type ComparisonItem = { label: string; detail: string };
 
 /** Two sides compared; exactly two items. */
@@ -216,7 +271,8 @@ export type Scene =
   | DataPointScene
   | ListScene
   | ConclusionScene
-  | ClipScene;
+  | ClipScene
+  | CharacterScene;
 export type SceneKind = Scene['kind'];
 export const SCENE_KINDS: readonly SceneKind[] = [
   'title',
@@ -229,6 +285,7 @@ export const SCENE_KINDS: readonly SceneKind[] = [
   'list',
   'conclusion',
   'clip',
+  'character',
 ];
 
 export type VideoSpecDiagnostic = { path: string; message: string };
@@ -425,6 +482,18 @@ function normalizePayload(scene: Scene): Scene['payload'] {
         ...optional('role', role),
         ...optional('trimStartFrames', trimStartFrames),
         ...optional('audio', audio),
+      };
+    }
+    case 'character': {
+      const { character, alt, shot, text, content, side, depth } = scene.payload;
+      return {
+        character,
+        alt,
+        shot,
+        ...optional('text', text),
+        ...(content ? { content: { image: content.image, alt: content.alt } } : {}),
+        ...optional('side', side),
+        ...optional('depth', depth),
       };
     }
   }
@@ -933,6 +1002,46 @@ function readScene(
         kind: 'clip',
         ...base,
         payload: { clip, alt: string(payload, 'alt'), ...optionalString(payload, 'caption'), ...role, ...trim, ...audio },
+      };
+    }
+    case 'character': {
+      const payload = r.object(scene.payload, payloadPath, ['character', 'alt', 'shot'], ['text', 'content', 'side', 'depth']);
+      const character = r.id(payload?.character, `${payloadPath}.character`);
+      const shot = r.oneOf(payload?.shot, `${payloadPath}.shot`, CHARACTER_SHOTS, 'character shot');
+      if (character) {
+        checkAssetKind(r, assets, character, 'image', `${payloadPath}.character`);
+        const slot = assets.find((candidate) => candidate.id === character);
+        const sheet = slot?.kind === 'image' ? characterSheetOf(slot.asset) : null;
+        if (slot?.kind === 'image' && !sheet) {
+          r.error(
+            `${payloadPath}.character`,
+            `image asset "${character}" needs metadata { ${CHARACTER_SHEET_FIELDS.join(', ')} }, recorded when the Flat Stories export is added`,
+          );
+        }
+        if (sheet && sheet.fps > fps) r.error(`${payloadPath}.character`, `character sheet "${character}" runs at ${sheet.fps} fps, above the output's ${fps} fps`);
+      }
+      let content: { content?: { image: string; alt: string } } = {};
+      if (payload?.content !== undefined) {
+        const raw = r.object(payload.content, `${payloadPath}.content`, ['image', 'alt']);
+        const image = r.id(raw?.image, `${payloadPath}.content.image`);
+        if (image) checkAssetKind(r, assets, image, 'image', `${payloadPath}.content.image`);
+        content = { content: { image, alt: r.string(raw?.alt, `${payloadPath}.content.alt`) } };
+      }
+      const side = payload?.side !== undefined ? { side: r.oneOf(payload.side, `${payloadPath}.side`, CHARACTER_SIDES, 'character side') } : {};
+      const depth = payload?.depth !== undefined ? { depth: r.oneOf(payload.depth, `${payloadPath}.depth`, CHARACTER_DEPTHS, 'character depth') } : {};
+      if (payload && (CHARACTER_SHOTS as readonly unknown[]).includes(payload.shot)) {
+        // Each shot takes exactly the fields it draws; anything else is refused, not ignored.
+        const takesContent = shot === 'pointAt' || shot === 'overlay';
+        if (takesContent && payload.content === undefined) r.error(`${payloadPath}.content`, `a ${shot} shot needs content`);
+        if (!takesContent && payload.content !== undefined) r.error(`${payloadPath}.content`, `a ${shot} shot shows no content`);
+        if (shot === 'presenter' && payload.text === undefined) r.error(`${payloadPath}.text`, 'a presenter shot needs text');
+        if (shot === 'reaction' && payload.side !== undefined) r.error(`${payloadPath}.side`, 'a reaction shot centres the character');
+        if (shot !== 'overlay' && payload.depth !== undefined) r.error(`${payloadPath}.depth`, 'only an overlay shot has a depth');
+      }
+      return {
+        kind: 'character',
+        ...base,
+        payload: { character, alt: string(payload, 'alt'), shot, ...optionalString(payload, 'text'), ...content, ...side, ...depth },
       };
     }
   }
