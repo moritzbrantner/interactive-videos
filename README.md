@@ -288,6 +288,36 @@ is involved.
   the build generates through asset-tooling (`audio.oscillator@1`, then `audio.adsr@1` of it) and
   one local file, as declared in `src/spec/fixtures/moenarch-materialized-audio.asset-requests.json`.
 
+### Beat-aware music timing
+
+Scene cuts can land on musical beats without anyone choosing each cut (#22). Tempo, beats,
+downbeats and sections come from `audio-analysis` (`audio.rhythm.analyze`, the
+`audio-analysis-song/v1` result); this repository never estimates them. Snapping is an explicit
+authoring step, so rendering still reads only the spec and no audio analysis runs per frame.
+
+- **Run**: `bun scripts/music/snap.ts <spec.videospec.json> <song.json> [--write]
+  [--window-ms 250] [--music-start-ms 0] [--min-confidence 0.5] [--lock <scene id>]...` prints the
+  plan and, with `--write`, writes the snapped spec in canonical form. A project opts out by not
+  running it; `--lock` keeps a scene's explicit length.
+- **Module**: `src/spec/music-timing.ts`: `readSongEvidence` (fails closed with a reason),
+  `planMusicTiming(spec, evidence, options)` (a pure, deterministic edit-frame schedule:
+  boundaries with their anchor and outcome, scene lengths, and beat accents inside scenes) and
+  `applyMusicTiming(spec, plan)`.
+- **Rules**: music time `t` lands on `frameOf(musicStartMs + t)`. Each scene end, in order, moves
+  to the best candidate within the window; later scenes shift with it. Narration is
+  authoritative: a narrated scene only grows its lead-out silence (never its lead-in, audio, holds
+  or cues); an explicit scene moves either way but keeps its cues, words and marks on screen; a
+  clip scene only shortens; a locked scene keeps its length. moenarch-short specs also stay in the
+  pack's pacing range and lead-out limit.
+- **Tie-breaking**: confident section start (boundary confidence >= 0.5) > confident downbeat
+  (downbeat confidence >= 0.5) > beat, then the smallest move, then the earlier frame, then the
+  earlier evidence entry.
+- **Fallback**: missing, malformed or empty evidence, or tempo confidence below 0.5, snaps nothing
+  (`status: "unsnapped"` with a reason).
+- **Fixture**: `src/spec/fixtures/moenarch-narration.song.json` is authored 150 BPM evidence for
+  `moenarch-narration`; `src/spec/music-timing.test.ts` snaps its three boundaries (two narrated
+  lead-outs grow, the explicit closing scene shortens on a tie) and checks narration is unchanged.
+
 ## Headless render
 
 ```sh
