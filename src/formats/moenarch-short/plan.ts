@@ -152,6 +152,18 @@ export function planMoenarchShort(spec: VideoSpec, tokens: MoenarchShortTokens =
       // A character animation (#20) starts on the scene's first frame on screen, the same way.
       const character = scene.layout.character;
       if (character) character.startFrame = transitions.find((transition) => transition.toSceneId === scene.id)?.from ?? scene.from;
+      // A 3D shot (#21) opens at the start yaw on that frame and runs its camera's scale move from
+      // it, over a fixed length or until the scene has left. Absolute frames, so any seek is exact.
+      const mesh = scene.layout.mesh;
+      if (mesh) {
+        const enter = transitions.find((transition) => transition.toSceneId === scene.id)?.from ?? scene.from;
+        const outgoing = transitions.find((transition) => transition.fromSceneId === scene.id);
+        const exit = outgoing ? outgoing.from + outgoing.durationInFrames : scene.from + scene.durationInFrames;
+        mesh.startFrame = enter - Math.round((tokens.mesh.startYawDegrees / 360) * mesh.framesPerTurn);
+        const camera = tokens.mesh.cameras[mesh.camera];
+        const length = camera.scaleDurationInFrames ?? exit - enter;
+        mesh.scale = camera.scaleFrom === camera.scaleTo || length <= 0 ? null : { from: camera.scaleFrom, to: camera.scaleTo, startFrame: enter, durationInFrames: length };
+      }
       const video = scene.layout.media?.video;
       if (!video) continue;
       const enter = transitions.find((transition) => transition.toSceneId === scene.id)?.from ?? scene.from;

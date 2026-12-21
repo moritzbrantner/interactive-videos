@@ -1,0 +1,8 @@
+{
+  "schema": "interactive-videos/asset-requests",
+  "schemaVersion": 1,
+  "project": "moenarch-mesh-shots",
+  "slots": {
+    "amphora": { "mesh": "amphora" }
+  }
+}

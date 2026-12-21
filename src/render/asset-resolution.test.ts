@@ -175,11 +175,11 @@ describe('content-addressed store', () => {
 
 /**
  * #17: slots produced by an asset-tooling operation request come from materialization, not the
- * source import; so do #20 character slots, from the character library.
+ * source import; so do #20 character slots and #21 mesh slots, from their libraries.
  */
 const isOperationSlot = (projectId: string, slotId: string) => {
   const request = (loadAssetRequests(projectId) as Json | undefined)?.slots?.[slotId];
-  return Boolean(request?.operation ?? request?.character);
+  return Boolean(request?.operation ?? request?.character ?? request?.mesh);
 };
 
 describe('importSourceAssets (clean checkout → filled store)', () => {

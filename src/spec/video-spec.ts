@@ -22,7 +22,7 @@ export type VideoSpec = {
   scenes: Scene[];
 };
 
-export const ASSET_KINDS = ['dataset', 'image', 'audio', 'video'] as const;
+export const ASSET_KINDS = ['dataset', 'image', 'audio', 'video', 'mesh'] as const;
 export type AssetKind = (typeof ASSET_KINDS)[number];
 
 /**
@@ -41,11 +41,21 @@ export type ContentAssetRef = {
 /** A logical asset slot that scenes refer to, backed by one content-addressed asset. */
 export type AssetRef = { id: string; kind: AssetKind; asset: ContentAssetRef };
 
-/** Media types a slot kind accepts; `dataset` accepts anything that is not image/audio/video. */
+/**
+ * The renderer-neutral `three-d-mesh-json-v1` position/index envelope (3d-lab, asset-tooling),
+ * the only media type a `mesh` slot holds (#21). Other mesh formats are adapted into it first.
+ */
+export const MESH_MEDIA_TYPE = 'application/vnd.moritzbrantner.three-d.mesh+json';
+
+/**
+ * Media types a slot kind accepts; `mesh` accepts only `MESH_MEDIA_TYPE`, and `dataset` anything
+ * that is neither image/audio/video nor a mesh.
+ */
 const MEDIA_FAMILIES = ['image', 'audio', 'video'] as const;
 export function mediaTypeFitsKind(kind: AssetKind, mediaType: string): boolean {
   const family = mediaType.split('/')[0];
-  if (kind === 'dataset') return !(MEDIA_FAMILIES as readonly string[]).includes(family);
+  if (kind === 'mesh') return mediaType === MESH_MEDIA_TYPE;
+  if (kind === 'dataset') return !(MEDIA_FAMILIES as readonly string[]).includes(family) && mediaType !== MESH_MEDIA_TYPE;
   return family === kind;
 }
 
@@ -229,6 +239,45 @@ export function characterSheetOf(asset: ContentAssetRef): CharacterSheet | null 
   return { frameWidth, frameHeight, frames, columns, fps, loop };
 }
 
+/**
+ * The measured geometry of a resolved mesh (#21), carried in its `mesh` slot's AssetRef `metadata`
+ * so a format can refuse geometry it cannot draw from the spec alone. Recorded when the mesh is
+ * adapted into the mesh library (scripts/meshes/add.ts) and checked against the bytes on
+ * materialization.
+ */
+export type MeshGeometry = { vertices: number; triangles: number };
+
+const MESH_GEOMETRY_FIELDS = ['vertices', 'triangles'] as const;
+
+/** The `MeshGeometry` in an AssetRef's metadata, or null when it does not hold exactly those facts. */
+export function meshGeometryOf(asset: ContentAssetRef): MeshGeometry | null {
+  const metadata = asset.metadata;
+  if (Object.keys(metadata).sort().join() !== [...MESH_GEOMETRY_FIELDS].sort().join()) return null;
+  const { vertices, triangles } = metadata;
+  const positive = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+  if (!positive(vertices) || !positive(triangles) || vertices < 3) return null;
+  return { vertices, triangles };
+}
+
+/** Semantic framings of a 3D shot (#21); the format pack owns the box, angle and treatment. */
+export const MESH_FRAMINGS = ['hero', 'inset', 'overhead'] as const;
+export type MeshFraming = (typeof MESH_FRAMINGS)[number];
+/** Camera motions of a 3D shot (#21); the format pack owns their rates and scale. */
+export const MESH_CAMERAS = ['reveal', 'orbit', 'push'] as const;
+export type MeshCamera = (typeof MESH_CAMERAS)[number];
+
+/**
+ * A short 3D insert of a resolved mesh (#21). `mesh` is the id of a `mesh` asset with
+ * `MeshGeometry` metadata. `framing` (default `hero`): `hero` shows the object large on the
+ * ground, `inset` in a framed window, `overhead` from high above. `camera` (default `reveal`):
+ * `reveal` turns slowly while the object settles in, `orbit` circles it, `push` moves in on it.
+ * Projection, angles and rates belong to the format pack; mesh semantics to the mesh's origin.
+ */
+export type MeshScene = SceneBase & {
+  kind: 'mesh';
+  payload: { mesh: string; alt: string; caption?: string; framing?: MeshFraming; camera?: MeshCamera };
+};
+
 export type ComparisonItem = { label: string; detail: string };
 
 /** Two sides compared; exactly two items. */
@@ -272,7 +321,8 @@ export type Scene =
   | ListScene
   | ConclusionScene
   | ClipScene
-  | CharacterScene;
+  | CharacterScene
+  | MeshScene;
 export type SceneKind = Scene['kind'];
 export const SCENE_KINDS: readonly SceneKind[] = [
   'title',
@@ -286,6 +336,7 @@ export const SCENE_KINDS: readonly SceneKind[] = [
   'conclusion',
   'clip',
   'character',
+  'mesh',
 ];
 
 export type VideoSpecDiagnostic = { path: string; message: string };
@@ -495,6 +546,10 @@ function normalizePayload(scene: Scene): Scene['payload'] {
         ...optional('side', side),
         ...optional('depth', depth),
       };
+    }
+    case 'mesh': {
+      const { mesh, alt, caption, framing, camera } = scene.payload;
+      return { mesh, alt, ...optional('caption', caption), ...optional('framing', framing), ...optional('camera', camera) };
     }
   }
 }
@@ -1042,6 +1097,27 @@ function readScene(
         kind: 'character',
         ...base,
         payload: { character, alt: string(payload, 'alt'), shot, ...optionalString(payload, 'text'), ...content, ...side, ...depth },
+      };
+    }
+    case 'mesh': {
+      const payload = r.object(scene.payload, payloadPath, ['mesh', 'alt'], ['caption', 'framing', 'camera']);
+      const mesh = r.id(payload?.mesh, `${payloadPath}.mesh`);
+      if (mesh) {
+        checkAssetKind(r, assets, mesh, 'mesh', `${payloadPath}.mesh`);
+        const slot = assets.find((candidate) => candidate.id === mesh);
+        if (slot?.kind === 'mesh' && !meshGeometryOf(slot.asset)) {
+          r.error(
+            `${payloadPath}.mesh`,
+            `mesh asset "${mesh}" needs metadata { ${MESH_GEOMETRY_FIELDS.join(', ')} }, recorded when the mesh is added to the mesh library`,
+          );
+        }
+      }
+      const framing = payload?.framing !== undefined ? { framing: r.oneOf(payload.framing, `${payloadPath}.framing`, MESH_FRAMINGS, 'mesh framing') } : {};
+      const camera = payload?.camera !== undefined ? { camera: r.oneOf(payload.camera, `${payloadPath}.camera`, MESH_CAMERAS, 'mesh camera') } : {};
+      return {
+        kind: 'mesh',
+        ...base,
+        payload: { mesh, alt: string(payload, 'alt'), ...optionalString(payload, 'caption'), ...framing, ...camera },
       };
     }
   }

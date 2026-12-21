@@ -1,0 +1,26 @@
+{
+  "schema": "interactive-videos/mesh-library",
+  "schemaVersion": 1,
+  "entries": {
+    "amphora": {
+      "file": "src/content/meshes/amphora.json",
+      "output": {
+        "mediaType": "application/vnd.moritzbrantner.three-d.mesh+json",
+        "sha256": "c7d8d3db84148034924fd4ff14f7af26ef95f5302aa24de8937d0e63121163a0",
+        "byteLength": 12730
+      },
+      "geometry": {
+        "vertices": 290,
+        "triangles": 576
+      },
+      "origin": {
+        "kind": "asset-tooling",
+        "repository": "moritzbrantner/asset-tooling",
+        "commit": "dc4eb7600e1284a8f92f144eaed904dcb4a55072",
+        "source": "mesh.procedural.revolve@1 {\"profile\":[{\"radius\":0,\"y\":0},{\"radius\":34,\"y\":4},{\"radius\":40,\"y\":20},{\"radius\":62,\"y\":60},{\"radius\":70,\"y\":90},{\"radius\":64,\"y\":120},{\"radius\":40,\"y\":150},{\"radius\":24,\"y\":170},{\"radius\":22,\"y\":190},{\"radius\":30,\"y\":200},{\"radius\":0,\"y\":201}],\"radialSegments\":32}",
+        "format": "obj",
+        "license": "repository"
+      }
+    }
+  }
+}

@@ -257,6 +257,8 @@ describe('VideoSpec v2: migrated fixtures', () => {
       // #20: Flat Stories character shots.
       'moenarch-character-shots.videospec.json',
       'moenarch-materialized-audio.videospec.json',
+      // #21: 3D shots of one resolved mesh.
+      'moenarch-mesh-shots.videospec.json',
       'moenarch-narration.videospec.json',
       'moenarch-scene-gallery.videospec.json',
       'moenarch-specimen.videospec.json',

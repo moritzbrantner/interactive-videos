@@ -7,3 +7,5 @@ src/content/clips/*.mp4 filter=lfs diff=lfs merge=lfs -text
 src/content/clips/*.webm filter=lfs diff=lfs merge=lfs -text
 # Flat Stories character sheets (#20): plain SVG text, kept byte-exact for the VideoSpec lock.
 src/content/characters/*.svg -text
+# Resolved meshes (#21): three-d-mesh-json-v1 text, kept byte-exact for the VideoSpec lock.
+src/content/meshes/*.json -text

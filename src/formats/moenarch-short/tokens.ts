@@ -174,6 +174,35 @@ const tokens = {
     },
   },
 
+  // 3D shots (#21): a resolved mesh drawn by the installed `MeshScene` primitive, which owns the
+  // projection; the pack only picks its parameters. The mesh is drawn in line work in one palette
+  // colour (faces at `fillOpacity`, edges at `strokeOpacity`, widths in the primitive's normalized
+  // units). Meshes above `maxTriangles` are refused at plan time: every triangle is drawn on every
+  // frame. A framing is a box on the 1080 × 1920 frame (3:2, the primitive's view) and a camera
+  // tilt; `inset` frames the box like the `inset` media role (matte, border, corners). A camera is
+  // a turn rate (`framesPerTurn`) and a scale move (1 = none) over `scaleDurationInFrames`, or over
+  // the scene's whole time on screen when null. Every shot opens at `startYawDegrees` (a
+  // three-quarter view) on the scene's first frame on screen.
+  mesh: {
+    maxTriangles: 2000,
+    color: 'text',
+    fillOpacity: 0.1,
+    strokeOpacity: 0.72,
+    strokeWidth: 0.005,
+    cameraDistance: 3.5,
+    startYawDegrees: 30,
+    framings: {
+      hero: { box: { left: 0, top: 420, width: 1080, height: 720 }, tiltDegrees: -16, inset: false },
+      inset: { box: { left: 216, top: 264, width: 648, height: 808 }, tiltDegrees: -16, inset: true },
+      overhead: { box: { left: 0, top: 420, width: 1080, height: 720 }, tiltDegrees: -60, inset: false },
+    },
+    cameras: {
+      reveal: { framesPerTurn: 1440, scaleFrom: 0.92, scaleTo: 1, scaleDurationInFrames: 36 },
+      orbit: { framesPerTurn: 300, scaleFrom: 1, scaleTo: 1, scaleDurationInFrames: 0 },
+      push: { framesPerTurn: 2880, scaleFrom: 1, scaleTo: 1.22, scaleDurationInFrames: null },
+    },
+  },
+
   // Editorial scene archetypes. Each archetype draws its payload texts as blocks; a block has a
   // text style and a density (characters per line, lines). Text wraps greedily at the density and
   // is never truncated or shrunk: text over a block's density, or a list longer than `maxItems`,
