@@ -5,13 +5,13 @@
     "": {
       "name": "interactive-videos",
       "dependencies": {
-        "@moritzbrantner/charts": "github:moritzbrantner/charts#f885a98491ed8c6311c9783ff19928d30e872ab2",
-        "@moritzbrantner/tables": "github:moritzbrantner/tables#f7d66e5bab7caaaca3cee70a9ec6c5339c1a44a5",
+        "@moritzbrantner/charts": "github:moritzbrantner/charts#09e8c62cff547660ed80713dd3ad96048d182755",
+        "@moritzbrantner/tables": "github:moritzbrantner/tables#4f24b536086c3edf51b781f6ea9dfd2f686d2506",
         "@remotion/bundler": "4.0.549",
         "@remotion/captions": "4.0.549",
         "@remotion/player": "4.0.549",
         "@remotion/renderer": "4.0.549",
-        "asset-tooling": "github:moritzbrantner/asset-tooling#cc04078f7508466f346c0f485d44fba84a288c9f",
+        "asset-tooling": "github:moritzbrantner/asset-tooling#2a939b869551ea01e787c3d9320e41f1851f27f3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "remotion": "4.0.549",
@@ -122,9 +122,9 @@
 
     "@mediabunny/mp3-encoder": ["@mediabunny/mp3-encoder@1.66.0", "", { "peerDependencies": { "mediabunny": "^1.0.0" } }, "sha512-Co1ChvNYWdjCAVCbbWRVu1PdpY8A7M85wVypc2rpKV3IFWzc/Y2C211BeAgMrk6rTi9DvluI0KuwxIEfAtFSlg=="],
 
-    "@moritzbrantner/charts": ["@moritzbrantner/charts@github:moritzbrantner/charts#f885a98", { "dependencies": { "@chenglou/pretext": "0.0.9" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "recharts": "^3.0.0" }, "hasInstallScript": true }, "moritzbrantner-charts-f885a98", "sha512-ptHl0e01KplUrhm8ID5etv0+mzf6Quc9RlwSKgeH41ZBLGkb5pSUDKtQoKhUEvacoTa7E/BbckASLwBfj363Xw=="],
+    "@moritzbrantner/charts": ["@moritzbrantner/charts@github:moritzbrantner/charts#09e8c62", { "dependencies": { "@chenglou/pretext": "0.0.9" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "recharts": "^3.0.0" }, "hasInstallScript": true }, "moritzbrantner-charts-09e8c62", "sha512-6H/P4OU8pBHT96HosWPtbzEQAtr8Kty9lnb6qNuYtLmWHM2p0kNZQ/SMRT70nWLtQsW7Vc8DQxoNUVymHEfMyg=="],
 
-    "@moritzbrantner/tables": ["@moritzbrantner/tables@github:moritzbrantner/tables#f7d66e5", { "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "moritzbrantner-tables-f7d66e5", "sha512-lQb2Rcatz9EoEgxA0tPu/gOeAHpJWuYRv59as7/hct9yi8hS1cCxfVsy6SO607iy463ds0yHfs6u6tWbIOHrTg=="],
+    "@moritzbrantner/tables": ["@moritzbrantner/tables@github:moritzbrantner/tables#4f24b53", { "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "moritzbrantner-tables-4f24b53", "sha512-QQYbc8H3rLy0z+6zsAuXAYRkcf3FWThW8jPJLD0T0lT/348TcTuDAnzfyEAvatcHDTn5qjplMJf1pIGAJG3Tkg=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.1.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1", "@emnapi/runtime": "^1.7.1" } }, "sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg=="],
 
@@ -404,7 +404,7 @@
 
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 
-    "asset-tooling": ["asset-tooling@github:moritzbrantner/asset-tooling#cc04078", { "dependencies": { "@gltf-transform/core": "4.5.1", "@gltf-transform/extensions": "4.5.1", "@mapbox/vector-tile": "2.0.5", "@resvg/resvg-wasm": "2.6.2", "gltf-validator": "2.0.0-dev.3.10", "p-limit": "7.3.3", "pbf": "4.0.2", "pmtiles": "4.5.0" }, "bin": { "asset-tooling": "./src/entry.ts" } }, "moritzbrantner-asset-tooling-cc04078", "sha512-h/Y+sEJS6ahIGxpdWYrTJGd+WioEbM+4Wc6Vqdm/HdzM6MOwFXaQ5T9JHrgL3NJBDRJQ3S7wjAnOFCWspIM2pQ=="],
+    "asset-tooling": ["asset-tooling@github:moritzbrantner/asset-tooling#2a939b8", { "dependencies": { "@gltf-transform/core": "4.5.1", "@gltf-transform/extensions": "4.5.1", "@mapbox/vector-tile": "2.0.5", "@resvg/resvg-wasm": "2.6.2", "gltf-validator": "2.0.0-dev.3.10", "p-limit": "7.3.3", "pbf": "4.0.2", "pmtiles": "4.5.0" }, "bin": { "asset-tooling": "./src/entry.ts" } }, "moritzbrantner-asset-tooling-2a939b8", "sha512-wf2QS9tkeLE7O0MWjAMEWdl4ZKm03J91jh9fUcm1wqFKZGHLNRcFyNUNwRxYPHuaIxiYlT42PNhAzyhoUL3OCg=="],
 
     "ast-types": ["ast-types@0.16.1", "", { "dependencies": { "tslib": "^2.0.1" } }, "sha512-6t10qk83GOG8p0vKmaCr8eiilZwO171AvbROMtvvNiwrTly62t+7XkA8RdIIVbpMhCASAsxgAzdRSwh6nw/5Dg=="],
 
