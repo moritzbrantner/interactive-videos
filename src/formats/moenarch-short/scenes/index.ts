@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import type { SceneKind } from '@/spec/video-spec';
 
+import { CharacterScene } from './character';
 import { ComparisonScene } from './comparison';
 import { ConclusionScene } from './conclusion';
 import { DataPointScene } from './data-point';
@@ -26,4 +27,6 @@ export const MOENARCH_SCENES: Record<Exclude<SceneKind, 'binnedChart'>, Componen
   conclusion: ConclusionScene,
   // A clip insert (#19) is drawn by the media reveal's role treatment.
   clip: MediaRevealScene,
+  // A Flat Stories character shot (#20).
+  character: CharacterScene,
 };

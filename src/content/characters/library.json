@@ -1,0 +1,30 @@
+{
+  "schema": "interactive-videos/character-library",
+  "schemaVersion": 1,
+  "entries": {
+    "nova/hello": {
+      "file": "src/content/characters/nova-hello.svg",
+      "output": {
+        "mediaType": "image/svg+xml",
+        "sha256": "a55ee68fee6c27f469b0d40f5256cadaf926f79d15cad1df85d9044476d72eb5",
+        "byteLength": 93674
+      },
+      "sheet": {
+        "frameWidth": 440,
+        "frameHeight": 500,
+        "frames": 24,
+        "columns": 5,
+        "fps": 12,
+        "loop": true
+      },
+      "origin": {
+        "kind": "flat-stories",
+        "repository": "moritzbrantner/flat-stories",
+        "commit": "e1170f211d79ab1c88688137dcca508dcc5b5482",
+        "document": "Nova character study",
+        "animation": "hello",
+        "license": "repository"
+      }
+    }
+  }
+}

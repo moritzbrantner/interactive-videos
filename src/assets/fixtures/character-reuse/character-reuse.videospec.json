@@ -1,0 +1,59 @@
+{
+  "specVersion": 2,
+  "project": {
+    "id": "character-reuse",
+    "title": "Character reuse"
+  },
+  "format": {
+    "id": "moenarch-short",
+    "version": 1
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "assets": [
+    {
+      "id": "host",
+      "kind": "image",
+      "asset": {
+        "schemaVersion": 1,
+        "kind": "image",
+        "mediaType": "image/svg+xml",
+        "sha256": "a55ee68fee6c27f469b0d40f5256cadaf926f79d15cad1df85d9044476d72eb5",
+        "byteLength": 93674,
+        "metadata": {
+          "columns": 5,
+          "fps": 12,
+          "frameHeight": 500,
+          "frameWidth": 440,
+          "frames": 24,
+          "loop": true
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "kind": "title",
+      "id": "intro",
+      "durationInFrames": 60,
+      "payload": {
+        "heading": "Same character"
+      }
+    },
+    {
+      "kind": "character",
+      "id": "host",
+      "durationInFrames": 90,
+      "payload": {
+        "character": "host",
+        "alt": "Nova waves from the right",
+        "shot": "presenter",
+        "text": "Another project, the same Nova",
+        "side": "right"
+      }
+    }
+  ]
+}

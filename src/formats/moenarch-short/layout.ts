@@ -8,7 +8,17 @@ import { assetPath } from '@/assets/asset-url';
 // and is never truncated, shrunk or ellipsized. More lines than the block allows, a word longer
 // or wider than a line or more list items than the format allows make the scene unrenderable,
 // and `layoutMoenarchScene` throws naming the scene.
-import { clipMediaOf, type AssetRef, type ClipAudio, type MediaRole, type Scene, type SceneKind } from '@/spec/video-spec';
+import {
+  characterSheetOf,
+  clipMediaOf,
+  type AssetRef,
+  type CharacterDepth,
+  type CharacterShot,
+  type ClipAudio,
+  type MediaRole,
+  type Scene,
+  type SceneKind,
+} from '@/spec/video-spec';
 
 import type { MoenarchShortTokens } from './tokens';
 
@@ -44,12 +54,37 @@ export type MoenarchSceneVideo = {
 /** An image, or with `video` a clip, drawn by the media treatment of its role. */
 export type MoenarchSceneMedia = { assetId: string; staticPath: string; alt: string; role: MediaRole; video?: MoenarchSceneVideo };
 
+/** Pixels on the output frame. */
+export type MoenarchBox = { left: number; top: number; width: number; height: number };
+
+/**
+ * A Flat Stories character in a shot (#20): its sheet, the box one cell is drawn in, whether it
+ * stands in front of or behind the content, and where the shot's text and framed content go.
+ * `startFrame` (absolute, set by the plan) is the first frame the scene is on screen.
+ */
+export type MoenarchSceneCharacter = {
+  assetId: string;
+  staticPath: string;
+  alt: string;
+  shot: CharacterShot;
+  sheet: { frames: number; columns: number; fps: number; loop: boolean };
+  box: MoenarchBox;
+  depth: CharacterDepth;
+  /** The framed content window; null when the content fills the frame or there is none. */
+  window: MoenarchBox | null;
+  /** Where the shot's text block starts. */
+  text: { left: number; top: number; width: number } | null;
+  startFrame: number | null;
+};
+
 export type MoenarchSceneLayout = {
   kind: SceneKind;
   blocks: MoenarchTextBlock[];
   media: MoenarchSceneMedia | null;
   /** Whether a list scene numbers its items. */
   ordered: boolean;
+  /** For a character scene (#20). */
+  character?: MoenarchSceneCharacter;
 };
 
 /** Greedy word wrap; null when a single word is longer (or wider) than a line. */
@@ -217,6 +252,7 @@ export function layoutMoenarchScene(
 
   let media: MoenarchSceneMedia | null = null;
   let ordered = false;
+  let character: MoenarchSceneCharacter | undefined;
   switch (scene.kind) {
     case 'title': {
       const fit = archetypes.title;
@@ -256,6 +292,49 @@ export function layoutMoenarchScene(
         video: { trimBeforeInFrames: trimStartFrames, clipDurationInFrames: facts!.durationInFrames, audio, window: null },
       };
       optional('caption', caption, archetypes.mediaReveal.caption);
+      break;
+    }
+    case 'character': {
+      // A Flat Stories character shot (#20): the shot's boxes, mirrored for a character on the right.
+      const { character: id, alt, shot, text, content, side = 'left', depth = 'foreground' } = scene.payload;
+      const asset = assets.find((candidate) => candidate.id === id);
+      const sheet = asset?.kind === 'image' ? characterSheetOf(asset.asset) : null;
+      if (!asset || !sheet) fail(`"${id}" is not an image asset with character sheet metadata`);
+      const path = staticPath(asset!);
+      if (path === null || asset!.asset.mediaType !== 'image/svg+xml') fail(`character "${id}" has media type "${asset!.asset.mediaType}", not an SVG sheet`);
+      const shots = tokens.character;
+      const placement = shot === 'overlay' ? shots.overlay[depth] : shots[shot];
+      const frameWidth = tokens.output.width;
+      const mirror = <B extends { left: number; width: number }>(box: B): B =>
+        side === 'right' ? { ...box, left: frameWidth - box.left - box.width } : box;
+      // Fit the cell inside the box in whole pixels, standing on its bottom, against its outer edge.
+      const area = placement.character;
+      const scale = Math.min(area.width / sheet!.frameWidth, area.height / sheet!.frameHeight);
+      const width = Math.round(sheet!.frameWidth * scale);
+      const height = Math.round(sheet!.frameHeight * scale);
+      const offset = shot === 'reaction' ? Math.round((area.width - width) / 2) : 0;
+      const cell = mirror({ left: area.left + offset, top: area.top + area.height - height, width, height });
+      if (content) {
+        const image = assets.find((candidate) => candidate.id === content.image);
+        if (!image || image.kind !== 'image') fail(`"${content.image}" is not an image asset`);
+        const imagePath = staticPath(image!);
+        if (imagePath === null) fail(`image "${content.image}" has media type "${image!.asset.mediaType}", which ${tokens.id} cannot show`);
+        media = { assetId: content.image, staticPath: imagePath!, alt: content.alt, role: placement.content ? 'inset' : 'hero' };
+      }
+      const textBox = placement.text;
+      if (text !== undefined) block('text', text, textBox, undefined, textBox.width);
+      character = {
+        assetId: id,
+        staticPath: path!,
+        alt,
+        shot,
+        sheet: { frames: sheet!.frames, columns: sheet!.columns, fps: sheet!.fps, loop: sheet!.loop },
+        box: cell,
+        depth,
+        window: placement.content ? mirror({ ...placement.content }) : null,
+        text: text === undefined ? null : mirror({ left: textBox.left, top: textBox.top, width: textBox.width }),
+        startFrame: null,
+      };
       break;
     }
     case 'comparison': {
@@ -304,5 +383,5 @@ export function layoutMoenarchScene(
     default:
       fail(`${scene.kind} scenes are not part of ${tokens.id} v${tokens.version}`);
   }
-  return { kind: scene.kind, blocks, media, ordered };
+  return { kind: scene.kind, blocks, media, ordered, ...(character ? { character } : {}) };
 }

@@ -147,6 +147,7 @@ lives in `scenes/`:
 | list/progression | `list` | up to six items; `ordered` numbers them as steps |
 | conclusion/outro | `conclusion` | the closing line and an optional takeaway |
 | clip insert | `clip` | a short normalized `video` slot in the media reveal's role treatment, trimmed, muted or ducked |
+| character shot | `character` | a reusable Flat Stories character sheet as `presenter` (with a line), `reaction`, `pointAt` (beside framed content) or `overlay` (in front of or behind content) |
 
 - **Layout** (`layout.ts`, plain TypeScript): `layoutMoenarchScene(scene, tokens, assets)` returns
   the scene's visible text blocks in reading order and its media. Each block wraps greedily at the
@@ -172,6 +173,20 @@ lives in `scenes/`:
   "seconds" } }` in the asset-request manifest), normalized into `src/content/clips/library.json`
   with `bun scripts/clips/add.ts` (ffmpeg: style frame size and rate, exact length) as `generated`
   or `footage`, and only verified on materialization; no provider runs in the render path.
+- **Characters** (#20): Flat Stories owns the character (scene graph, rig, IK, poses, animation);
+  this repository only times and places its *exported frames*. Frames are Flat Stories static SVG
+  exports (the editor's Export SVG of the sampled clip, one per frame). `bun scripts/characters/add.ts
+  <character>/<animation> --fps <n> [--crop x,y,w,h] [--hold] --repository … --commit … --document …
+  --license … <frame.svg>…` validates every frame against the exporter's supported subset
+  (`src/assets/flat-stories-export.ts`: unsupported features such as animated SVG, images,
+  gradients, styles or scripts fail naming the file), packs them into one SVG sheet in
+  `src/content/characters/`, and records it with its facts and Flat Stories origin in
+  `src/content/characters/library.json`. A project names it as `{ "character": "nova/hello" }` in its
+  asset-request manifest and `--lock <project>` writes the `image` slot's AssetRef (metadata:
+  `frameWidth`, `frameHeight`, `frames`, `columns`, `fps`, `loop`); every project naming the same
+  entry shares one content-addressed asset. The pack's `character` tokens place the cell per shot
+  (mirrored for `side: right`), and the `SpriteSheet` primitive picks the cell from the frame alone,
+  starting on the scene's first frame on screen. See `moenarch-character-shots`.
 - **Motion**: blocks fade in one after another through the installed `Fade` primitive, from the
   first frame their scene is on screen; the pack's token transitions move whole scenes. Scenes read
   no frame, clock or randomness themselves, so a frame renders the same from any previous frame,
@@ -196,7 +211,7 @@ percentiles, and slowest requests; clicking a subtitle term shows a glossary ent
 intent: project identity, format pack id/version, output profile, ordered scenes with a duration
 (or narration audio that sets it), narration cues, asset references, interaction terms and a per-kind semantic payload (v1 kinds:
 `title`, `binnedChart` and the editorial archetypes `statement`, `mediaReveal`, `comparison`,
-`quote`, `dataPoint`, `list`, `conclusion`, and the `clip` insert; see the moenarch-short scene archetypes). The
+`quote`, `dataPoint`, `list`, `conclusion`, the `clip` insert and the `character` shot; see the moenarch-short scene archetypes). The
 archetype kinds are additive inside v1: v1 already rejects unknown kinds, so an older reader
 refuses them instead of misreading them. Layout pixels, easing, typography and renderer details belong to the
 format pack and are not representable in a spec.
