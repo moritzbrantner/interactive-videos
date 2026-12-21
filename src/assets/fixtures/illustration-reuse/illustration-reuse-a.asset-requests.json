@@ -1,0 +1,16 @@
+{
+  "schema": "interactive-videos/asset-requests",
+  "schemaVersion": 1,
+  "project": "illustration-reuse-a",
+  "slots": {
+    "council-hall": {
+      "illustration": {
+        "style": "moenarch-illustration@1",
+        "subject": "Bishops gathered in a lamplit basilica hall",
+        "role": "inset",
+        "aspect": "4:5",
+        "constraints": ["no recognisable faces", "period-plausible clothing"]
+      }
+    }
+  }
+}

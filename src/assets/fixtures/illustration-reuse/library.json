@@ -1,0 +1,27 @@
+{
+  "schema": "interactive-videos/illustration-library",
+  "schemaVersion": 1,
+  "entries": {
+    "ede0362bac56c3b7729df8bfecc7793b2ec872f7afe2bb7565da762e12f4fa72": {
+      "request": {
+        "style": "moenarch-illustration@1",
+        "subject": "Bishops gathered in a lamplit basilica hall",
+        "role": "inset",
+        "aspect": "4:5",
+        "framing": "medium",
+        "constraints": ["no recognisable faces", "period-plausible clothing"]
+      },
+      "file": "public/fixtures/scene-gallery/media-reveal.png",
+      "output": {
+        "mediaType": "image/png",
+        "sha256": "911676716eeb55fe80291105c9b9db31a4888aa557ec9cffd517d6a4fe959220",
+        "byteLength": 1482
+      },
+      "origin": {
+        "kind": "existing",
+        "source": "public/fixtures/scene-gallery/media-reveal.png (repository-authored scene-gallery fixture)",
+        "license": "repository"
+      }
+    }
+  }
+}

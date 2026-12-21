@@ -127,10 +127,17 @@ export type StatementScene = SceneBase & {
   payload: { eyebrow?: string; text: string; emphasis?: string };
 };
 
-/** An illustration revealed full frame; `image` is the id of an `image` asset. */
+/**
+ * The composition role of an image (#18): a `hero` fills the frame, an `inset` is a framed picture
+ * on the ground. The format pack maps a role to its own crop, matte, border and motion.
+ */
+export const MEDIA_ROLES = ['hero', 'inset'] as const;
+export type MediaRole = (typeof MEDIA_ROLES)[number];
+
+/** An illustration revealed; `image` is the id of an `image` asset, `role` defaults to `hero`. */
 export type MediaRevealScene = SceneBase & {
   kind: 'mediaReveal';
-  payload: { image: string; alt: string; caption?: string };
+  payload: { image: string; alt: string; caption?: string; role?: MediaRole };
 };
 
 export type ComparisonItem = { label: string; detail: string };
@@ -350,8 +357,8 @@ function normalizePayload(scene: Scene): Scene['payload'] {
       return { ...optional('eyebrow', eyebrow), text, ...optional('emphasis', emphasis) };
     }
     case 'mediaReveal': {
-      const { image, alt, caption } = scene.payload;
-      return { image, alt, ...optional('caption', caption) };
+      const { image, alt, caption, role } = scene.payload;
+      return { image, alt, ...optional('caption', caption), ...optional('role', role) };
     }
     case 'comparison': {
       const { heading, items } = scene.payload;
@@ -793,13 +800,14 @@ function readScene(
       return { kind: 'statement', ...base, payload: parsed };
     }
     case 'mediaReveal': {
-      const payload = r.object(scene.payload, payloadPath, ['image', 'alt'], ['caption']);
+      const payload = r.object(scene.payload, payloadPath, ['image', 'alt'], ['caption', 'role']);
       const image = r.id(payload?.image, `${payloadPath}.image`);
       if (image) checkAssetKind(r, assets, image, 'image', `${payloadPath}.image`);
+      const role = payload?.role !== undefined ? { role: r.oneOf(payload.role, `${payloadPath}.role`, MEDIA_ROLES, 'media role') } : {};
       return {
         kind: 'mediaReveal',
         ...base,
-        payload: { image, alt: string(payload, 'alt'), ...optionalString(payload, 'caption') },
+        payload: { image, alt: string(payload, 'alt'), ...optionalString(payload, 'caption'), ...role },
       };
     }
     case 'comparison': {

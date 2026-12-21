@@ -18,6 +18,11 @@
 // instruction: the operation is not looked up or run here, the committed file is verified against
 // the slot lock and stored, and the slot reports `status: 'committed'` with the request's operation.
 //
+// A slot may also be an *illustration* (#18, illustrations.ts): a short semantic request naming a
+// house style. Its normalized key selects an entry of the illustration library (generated in an
+// explicit step, or an existing asset), whose file is verified against the slot lock and stored.
+// Two projects with the same normalized request therefore share one asset; nothing generates here.
+//
 // Only the deterministic, in-process operations are registered by default; no subprocess, network,
 // model or generation backend is reachable from this module (render.architecture.test.ts). The
 // render CLI and the Vite build call it before resolving or emitting assets; format packs and the
@@ -45,6 +50,14 @@ import { runAssetOperation, storeAssetObject, verifyAssetObject, type AssetOpera
 
 import { parseContentAssetRef, type AssetKind, type ContentAssetRef, type VideoSpec } from '../spec/video-spec';
 import { findSourceAsset, loadSourceAsset, sha256Hex } from './asset-store';
+import { houseStyle } from './house-styles';
+import {
+  illustrationKey,
+  loadIllustrationLibrary,
+  normalizeIllustrationRequest,
+  type IllustrationLibrary,
+  type IllustrationOrigin,
+} from './illustrations';
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FIXTURE_DIR = join(REPOSITORY_ROOT, 'src', 'spec', 'fixtures');
@@ -91,6 +104,8 @@ export type MaterializedSlot = {
   /** asset-tooling's `run.cacheKey`; null for local and committed slots. */
   cacheKey: string | null;
   asset: ContentAssetRef;
+  /** For an illustration slot (#18): the normalized request's key and the library entry's origin. */
+  illustration?: { key: string; origin: IllustrationOrigin };
 };
 
 export type MaterializeErrorReason = 'invalid-requests' | 'unknown-operation' | 'asset-lock-mismatch' | 'materialize-failed';
@@ -111,6 +126,8 @@ export type MaterializeEnvironment = {
   /** The project's request manifest, if any; defaults to the sidecar file. */
   requests?: (projectId: string) => unknown;
   operations?: readonly MaterializeOperation[];
+  /** The illustration library (#18); defaults to the checked-in src/content/illustrations/library.json. */
+  illustrations?: () => IllustrationLibrary;
 };
 
 type Json = Record<string, unknown>;
@@ -118,7 +135,8 @@ type Json = Record<string, unknown>;
 type OperationRequest = { kind: 'operation'; operation: { id: string; version: string }; parameters: Json; inputs: Record<string, string> };
 type LocalRequest = { kind: 'local'; path: string };
 type CommittedRequest = { kind: 'committed'; path: string; operation: { id: string; version: string } };
-type SlotRequest = OperationRequest | LocalRequest | CommittedRequest;
+type IllustrationSlotRequest = { kind: 'illustration'; key: string };
+type SlotRequest = OperationRequest | LocalRequest | CommittedRequest | IllustrationSlotRequest;
 
 const COMMITTED_FIELDS = ['committed', 'operation', 'adapter', 'parameters', 'inputs', 'evidence'];
 const COMMITTED_REQUIRED = ['committed', 'operation', 'adapter', 'parameters'];
@@ -176,6 +194,22 @@ function parseRequests(projectId: string, spec: VideoSpec, manifest: unknown): M
     if (!Object.hasOwn(slots, id)) throw invalid(id, `spec slot "${id}" has no request; a manifest declares every slot exactly once`);
     const entry = slots[id];
     if (!isPlainObject(entry)) throw invalid(id, `the request for slot "${id}" must be an object`);
+
+    if (Object.hasOwn(entry, 'illustration')) {
+      const extra = Object.keys(entry).filter((key) => key !== 'illustration');
+      if (extra.length > 0) throw invalid(id, `the illustration request for slot "${id}" has unknown fields ${extra.join(', ')}`);
+      const slot = spec.assets.find((candidate) => candidate.id === id)!;
+      if (slot.kind !== 'image') throw invalid(id, `slot "${id}" is ${slot.kind === 'audio' ? 'an' : 'a'} ${slot.kind} slot; an illustration fills an image slot`);
+      let request;
+      try {
+        request = normalizeIllustrationRequest(entry.illustration);
+      } catch (error) {
+        throw invalid(id, `the illustration request for slot "${id}": ${(error as Error).message}`);
+      }
+      if (!houseStyle(request.style)) throw invalid(id, `the illustration request for slot "${id}" names unknown house style "${request.style}"`);
+      requests.set(id, { kind: 'illustration', key: illustrationKey(request) });
+      continue;
+    }
 
     if (Object.hasOwn(entry, 'committed')) {
       const extra = Object.keys(entry).filter((key) => !COMMITTED_FIELDS.includes(key));
@@ -294,7 +328,7 @@ async function materializeLocal(
   lock: ContentAssetRef,
   path: string,
   environment: MaterializeEnvironment,
-  what: 'local source' | 'committed file' = 'local source',
+  what: 'local source' | 'committed file' | 'illustration file' = 'local source',
 ) {
   const sourceRoot = realpathSync(environment.sourceRoot);
   const absolute = resolve(sourceRoot, path);
@@ -386,6 +420,7 @@ export async function materializeProject(projectId: string, environment: Materia
     }
 
     const results = new Map<string, MaterializedSlot>();
+    let library: IllustrationLibrary | undefined;
     const local = (slot: { id: string; kind: AssetKind; asset: ContentAssetRef }): MaterializedSlot => ({
       id: slot.id,
       kind: slot.kind,
@@ -427,6 +462,37 @@ export async function materializeProject(projectId: string, environment: Materia
           // Provenance only: verified against the lock and stored, the operation never runs.
           await materializeLocal(projectId, slotId, slot.asset, request.path, environment, 'committed file');
           results.set(slotId, { id: slotId, kind: slot.kind, status: 'committed', operation: { ...request.operation }, cacheKey: null, asset: slot.asset });
+          continue;
+        }
+        if (request.kind === 'illustration') {
+          // A library entry satisfies the request: generated in an explicit step or an existing asset.
+          try {
+            library ??= (environment.illustrations ?? loadIllustrationLibrary)();
+          } catch (error) {
+            throw new Failure('invalid-requests', slotId, `${projectId}: unreadable illustration library: ${(error as Error).message}`);
+          }
+          const entry = library.entries.get(request.key);
+          if (!entry) {
+            throw new Failure(
+              'materialize-failed',
+              slotId,
+              `${projectId}: illustration slot "${slotId}" (key ${request.key}) has no library entry; generate it with \`bun scripts/illustrations/generate.ts ${projectId}\` or add an existing asset to src/content/illustrations/library.json`,
+            );
+          }
+          if (entry.output.sha256 !== slot.asset.sha256 || entry.output.byteLength !== slot.asset.byteLength) {
+            throw lockMismatch(projectId, slotId, slot.asset, entry.output, ` from illustration ${request.key}`);
+          }
+          await materializeLocal(projectId, slotId, slot.asset, entry.file, environment, 'illustration file');
+          const generated = entry.origin.kind === 'generated' ? entry.origin.operation : null;
+          results.set(slotId, {
+            id: slotId,
+            kind: slot.kind,
+            status: generated ? 'committed' : 'local',
+            operation: generated ? { ...generated } : null,
+            cacheKey: null,
+            asset: slot.asset,
+            illustration: { key: request.key, origin: entry.origin },
+          });
           continue;
         }
         const operation = registered.get(slotId)!;

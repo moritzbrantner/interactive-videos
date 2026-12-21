@@ -45,7 +45,7 @@ const clone = <T,>(value: T): T => structuredClone(value);
 const gallery = () => assertVideoSpec(clone(galleryFixture));
 
 type Block = { role: string; text: string; lines: string[]; maxCharsPerLine: number; maxLines: number };
-type Layout = { kind: string; blocks: Block[]; media: { assetId: string; staticPath: string; alt: string } | null };
+type Layout = { kind: string; blocks: Block[]; media: { assetId: string; staticPath: string; alt: string; role: string } | null };
 type Dict = Record<string, any>;
 
 /** The archetype of each gallery scene id prefix, and its VideoSpec kind. */
@@ -226,6 +226,8 @@ describe('moenarch scene layout', () => {
           assetId: 'gallery-media',
           staticPath: 'assets/sha256/911676716eeb55fe80291105c9b9db31a4888aa557ec9cffd517d6a4fe959220.png',
           alt: (scene.payload as Dict).alt,
+          // #18: the composition role defaults to a full-frame hero.
+          role: 'hero',
         });
       } else {
         expect(layout.media, scene.id).toBeNull();
