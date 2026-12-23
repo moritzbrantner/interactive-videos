@@ -162,7 +162,9 @@ function clamp01(value: number) {
 }
 
 function cueOpacity(cue: SubtitleCue, timeMs: number) {
-  const baseOpacity = cue.style?.opacity ?? 1;
+  // Spans that carry their own opacity already include the cue's.
+  const spansCarryOpacity = cue.spans.some((span) => span.style?.opacity !== undefined);
+  const baseOpacity = spansCarryOpacity ? 1 : cue.style?.opacity ?? 1;
   if (!cue.fade) return baseOpacity;
   const local = timeMs - cue.startMs;
   const duration = Math.max(0, cue.endMs - cue.startMs);
@@ -477,6 +479,7 @@ function RichTrack({
       {activeCues.map((cue) => {
         const localTimeMs = timeMs - cue.startMs;
         const assLike = track.format === 'ass' || track.format === 'ssa';
+        const positionStyle = getCuePositionStyle(cue, track, timeMs, bottom);
         const resolvedTrackStyle = preserveTrackStyles ? subtitleStyleToCss(cue.style, scale) : {};
         const cueBackground =
           preserveTrackStyles && assLike
@@ -490,7 +493,7 @@ function RichTrack({
             key={cue.id}
             aria-label={cue.text}
             style={{
-              ...getCuePositionStyle(cue, track, timeMs, bottom),
+              ...positionStyle,
               zIndex: cue.layer ?? 0,
               maxWidth: cue.position?.size ?? maxWidth,
               padding,
@@ -502,8 +505,11 @@ function RichTrack({
               lineHeight,
               textShadow,
               whiteSpace: 'pre-wrap',
-              opacity: cueOpacity(cue, timeMs),
               ...resolvedTrackStyle,
+              // The track style must add to the cue's placement and fade, not replace them.
+              opacity: cueOpacity(cue, timeMs),
+              transform:
+                [positionStyle.transform, resolvedTrackStyle.transform].filter(Boolean).join(' ') || undefined,
               ...cueStyle,
             }}
           >
