@@ -301,7 +301,8 @@ function parseAssDialogueText(
   };
 
   const applyBlock = (block: string) => {
-    const tagPattern = /\\([1-4]?[a-zA-Z]+)([^\\}]*)/g;
+    // \fn and \r take names as arguments, so they must match before the generic tag-name pattern.
+    const tagPattern = /\\(fn|r|[1-4]?[a-zA-Z]+)([^\\}]*)/g;
     for (const match of block.matchAll(tagPattern)) {
       const tag = match[1].toLowerCase();
       const argument = match[2].trim();
