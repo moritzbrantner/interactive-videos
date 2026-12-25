@@ -27,7 +27,7 @@ const requestColumns: TableColumnDef<RequestRow>[] = [
     header: 'Latency',
     accessor: (row) => row.y,
     align: 'end',
-    cell: (value) => formatMs(Number(value)),
+    cell: ({ value }) => formatMs(Number(value)),
   },
 ];
 
@@ -52,6 +52,7 @@ function BinInsight({ bin }: { bin: LatencyBin }) {
           </div>
         ))}
       </dl>
+      <p className="stats-note">p95: 95 of 100 requests were faster than this. p50 and p99 work the same way.</p>
       <h3>Slowest requests</h3>
       <Table
         ariaLabel="Slowest requests in this bucket"

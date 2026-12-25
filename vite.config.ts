@@ -6,6 +6,7 @@ import { defineConfig, runnerImport, type Plugin } from 'vite';
 
 import { assetObjectPath, DEFAULT_ASSET_STORE } from './src/assets/asset-store.ts';
 import { assetPath } from './src/assets/asset-url.ts';
+import { GALLERY, posterPath, sharePath, SITE_NAME, SITE_URL } from './src/gallery.ts';
 import { assertVideoSpec, type VideoSpec } from './src/spec/video-spec.ts';
 import { appAlias, sourcePinAliases } from './source-pins.ts';
 
@@ -111,9 +112,60 @@ function contentAddressedAssets(): Plugin {
   };
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]!);
+
+/**
+ * One small page per video at `watch/<id>/`. Link previews do not run scripts, so the title and
+ * picture of a video must be in the HTML; a person who opens the page goes on to the video.
+ */
+function sharePages(): Plugin {
+  return {
+    name: 'share-pages',
+    apply: 'build',
+    generateBundle() {
+      const specs = specsById();
+      for (const [id, entry] of Object.entries(GALLERY)) {
+        const spec = specs.get(id);
+        if (!spec) this.error(`src/gallery.ts describes "${id}", which has no VideoSpec`);
+        const title = escapeHtml(spec.project.title);
+        const summary = escapeHtml(entry.summary);
+        const target = `../../?project=${encodeURIComponent(id)}`;
+        this.emitFile({
+          type: 'asset',
+          fileName: `${sharePath(id)}index.html`,
+          source: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${title} · ${SITE_NAME}</title>
+    <meta name="description" content="${summary}" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="${SITE_NAME}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${summary}" />
+    <meta property="og:url" content="${SITE_URL}${sharePath(id)}" />
+    <meta property="og:image" content="${SITE_URL}${posterPath(id)}" />
+    <meta name="twitter:card" content="${spec.output.width > spec.output.height ? 'summary_large_image' : 'summary'}" />
+    <meta http-equiv="refresh" content="0; url=${target}" />
+    <style>body { margin: 2rem; background: #07090d; color: #f4f4f5; font-family: system-ui, sans-serif; } a { color: #93c5fd; }</style>
+  </head>
+  <body>
+    <p><a href="${target}">Watch “${title}”</a></p>
+  </body>
+</html>
+`,
+        });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), contentAddressedAssets()],
+  plugins: [react(), contentAddressedAssets(), sharePages()],
   resolve: {
     alias: [...sourcePinAliases, appAlias],
   },

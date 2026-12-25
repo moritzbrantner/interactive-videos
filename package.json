@@ -12,6 +12,7 @@
     "build:budget": "vite build --mode render-budget --outDir .cache/budget-dist",
     "test:budget": "bun run build:pins && playwright test",
     "build:pins": "rm -rf .cache/pins/react-render-budget && mkdir -p .cache/pins/react-render-budget && cp -R node_modules/react-render-budget/src .cache/pins/react-render-budget/src",
+    "posters": "bun run build:budget && node scripts/posters/capture.ts",
     "video:render": "bun src/render/cli.ts",
     "narration:regenerate": "bun scripts/narration/regenerate-nicaea-325.ts"
   },

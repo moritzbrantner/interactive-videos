@@ -3,10 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Latency explainer</title>
+    <title>Interactive videos</title>
+    <meta
+      name="description"
+      content="Videos built from code that you can click into: pause on a chart bar or a word and see what is behind it."
+    />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Interactive videos" />
+    <meta property="og:title" content="Interactive videos" />
+    <meta
+      property="og:description"
+      content="Videos built from code that you can click into: pause on a chart bar or a word and see what is behind it."
+    />
+    <meta property="og:url" content="https://moritzbrantner.github.io/interactive-videos/" />
+    <meta property="og:image" content="https://moritzbrantner.github.io/interactive-videos/posters/latency-explainer.jpg" />
+    <meta property="og:image:alt" content="A bar chart of one day of API latency with three tall orange bars" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="shell">
+        <header class="site-header">
+          <p class="site-name">Interactive videos</p>
+          <p>Videos built from code that you can click into: pause on a chart bar or a word and see what is behind it.</p>
+        </header>
+        <p class="lede">Loading the videos…</p>
+        <noscript><p class="lede">The videos run as a script in the page. Turn on JavaScript to watch them.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
