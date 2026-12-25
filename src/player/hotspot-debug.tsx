@@ -31,6 +31,40 @@ export function focusFirstHotspot(frame: HTMLDivElement | null): boolean {
   return Boolean(first);
 }
 
+/** Activates a hotspot the way a click does. SVG elements have no `click()` method. */
+function activate(element: Element) {
+  element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+}
+
+/** Inspects the hotspot `step` places after the one called `id`. False when there is none. */
+export function stepHotspot(frame: HTMLDivElement | null, id: string, step: 1 | -1): boolean {
+  const hotspots = frame ? visibleHotspots(frame) : [];
+  const index = hotspots.findIndex((element) => element.dataset.hotspot === id);
+  const next = index < 0 ? undefined : hotspots[index + step];
+  if (next) activate(next);
+  return Boolean(next);
+}
+
+/** How far, in CSS pixels, a finger may miss a hotspot. Chart bars are 4 px wide on a phone. */
+const TOUCH_SLACK = 24;
+
+/**
+ * Inspects the hotspot nearest to a tap that landed beside all of them. Sideways misses count more:
+ * a tap above a bar means that bar, not a slightly taller one next to it.
+ */
+export function activateNearestHotspot(frame: HTMLDivElement, x: number, y: number) {
+  let nearest: Element | undefined;
+  let best = Infinity;
+  for (const element of visibleHotspots(frame)) {
+    const rect = element.getBoundingClientRect();
+    const across = Math.max(rect.left - x, 0, x - rect.right);
+    const along = Math.max(rect.top - y, 0, y - rect.bottom);
+    const cost = 4 * across + along;
+    if (Math.hypot(across, along) <= TOUCH_SLACK && cost < best) [nearest, best] = [element, cost];
+  }
+  if (nearest) activate(nearest);
+}
+
 function measureHotspots(frame: HTMLDivElement): HotspotTarget[] {
   const origin = frame.getBoundingClientRect();
   return visibleHotspots(frame).map((element) => {

@@ -28,17 +28,29 @@ bun run dev
 - Click the video background or Tab to the **Video player** region, then press **Space** to
   pause/resume without scrolling or moving keyboard focus. Holding Space toggles once; modified
   Space and native controls/editable fields retain their own behavior.
-- The player has an explicit **Play/Pause** button outside Remotion's transport controls.
-  The normal seek bar remains available.
-- Select **Focus first clickable** to pause and focus the first *currently available* hotspot.
+- The controls sit below the picture, never over it: play/pause, a timeline (arrow keys move by a
+  second), sound for videos that have any, and full screen, which includes the insight panel.
+- A closed section below the video, **Keyboard and developer tools**, lists the keys. For videos
+  with hotspots it has **Focus first clickable**, which pauses and focuses the first *currently
+  available* hotspot.
   Use **Tab / Shift+Tab** to move among clickable items, then **Enter / Space** to inspect
-  an item. Focusing a hotspot while the video plays pauses it so the target stays put.
-  If nothing is clickable yet, play or seek to a later frame.
+  an item, and **Escape** to go back to the video. Focusing a hotspot while the video plays pauses
+  it so the target stays put. If nothing is clickable yet, play or seek to a later frame.
+- The insight panel steps to the **Previous/Next item**. On touch screens a tap within 24 px of a
+  hotspot inspects the nearest one.
 - **Developer mode** overlays numbered hitboxes for currently clickable HTML subtitle terms
   and SVG chart elements, with an inspectable list of their accessible labels and IDs.
   Its URL state is `?debug=hotspots` and is preserved on project navigation/reload.
   Hitboxes do not intercept clicks. The overlay lives in the browser Player shell and is
   absent from rendered/exported videos. It is only measured while developer mode is active.
+
+## Gallery text and stills
+
+`src/gallery.ts` says what the page shows about each video: its group, one line on its content, how
+to take part, and the frame used as its still. A new project needs an entry there. The still is
+shown in the list, over the video before the first play, and in link previews; `bun run posters`
+writes them to `public/posters/`. The build also writes `watch/<id>/`, a small page per video with
+its own title, description and picture for link previews, which goes on to `?project=<id>`.
 
 ## Render budget
 

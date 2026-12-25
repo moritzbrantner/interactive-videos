@@ -206,7 +206,7 @@ export function LatencyVideo({ onActivate, selectedId }: LatencyVideoProps) {
           subtitleText={subtitleText}
           format="srt"
           fontSize={30}
-          // The Player's controls overlay swallows clicks near the bottom edge; keep hotspots above it.
+          // Leaves the bottom edge free, where a player may draw its controls over the picture.
           bottom={112}
           maxWidth="86%"
           highlightMode="none"

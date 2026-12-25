@@ -4,6 +4,11 @@ import { barRevealEnd } from '../src/video/reveal';
 
 const ALL_BARS_READY = barRevealEnd(47) + 8;
 
+/** The keyboard list, "Focus first clickable" and Developer mode sit in a closed section below the video. */
+async function openTools(page: Page) {
+  await page.getByText('Keyboard and developer tools').click();
+}
+
 async function openAtInspectableFrame(page: Page, debug = false) {
   await page.goto(debug ? '/?project=latency-explainer&debug=hotspots' : '/?project=latency-explainer');
   await page.waitForFunction(() => window.__latencyPlayer !== undefined);
@@ -27,6 +32,7 @@ test('playback has a dedicated pause control independent of the Player transport
 test('keyboard focus freezes playback; Tab, Shift+Tab and Enter traverse and inspect SVG hotspots', async ({ page }) => {
   await openAtInspectableFrame(page);
 
+  await openTools(page);
   await page.getByRole('button', { name: 'Focus first clickable' }).click();
   const first = page.locator('g[data-hotspot="bin-0"][role="button"]');
   const second = page.locator('g[data-hotspot="bin-1"][role="button"]');
@@ -40,6 +46,7 @@ test('keyboard focus freezes playback; Tab, Shift+Tab and Enter traverse and ins
   await page.keyboard.press('Enter');
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.insight')).toContainText('Slowest requests');
+  await expect(page.locator('.insight')).not.toContainText('NaN');
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.locator('.player-toolbar').getByRole('button', { name: 'Pause video' })).toBeVisible();
 
@@ -105,6 +112,52 @@ test('subtitle terms are keyboard-operable and developer mode ignores inert futu
   await page.keyboard.press('Space');
   await expect(page.locator('.insight h2')).toHaveText('p95 latency');
   await expect(word).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the inspected item steps to its neighbours, and Escape returns from an item to the video', async ({ page }) => {
+  await openAtInspectableFrame(page);
+  await page.locator('g[data-hotspot="bin-29"][role="button"]').click();
+  await expect(page.locator('.insight h2')).toHaveText('14:30–15:00');
+  await page.getByRole('button', { name: 'Next item' }).click();
+  await expect(page.locator('.insight h2')).toHaveText('15:00–15:30');
+  await page.getByRole('button', { name: 'Previous item' }).click();
+  await expect(page.locator('.insight h2')).toHaveText('14:30–15:00');
+  await page.locator('g[data-hotspot="bin-29"]').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Video player' })).toBeFocused();
+});
+
+test('the timeline is a slider: arrow keys move by a second and the time follows', async ({ page }) => {
+  await openAtInspectableFrame(page);
+  await page.evaluate(() => window.__latencyPlayer!.seekTo(60));
+  const timeline = page.getByRole('slider', { name: 'Position in the video' });
+  await timeline.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => page.evaluate(() => window.__latencyPlayer!.getCurrentFrame())).toBe(90);
+  await expect(timeline).toHaveAttribute('aria-valuetext', '0:03 of 0:12');
+});
+
+test('before the first play a still with a Play button covers the empty first frame', async ({ page }) => {
+  await page.goto('/?project=latency-explainer');
+  const poster = page.locator('.poster');
+  await expect(poster.locator('img')).toBeVisible();
+  await poster.getByRole('button', { name: 'Play video' }).click();
+  await expect(poster).toHaveCount(0);
+  await expect(page.locator('.player-toolbar').getByRole('button', { name: 'Pause video' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Video player' })).toBeFocused();
+});
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('a tap beside a thin bar inspects it, and the page does not scroll sideways', async ({ page }) => {
+    await openAtInspectableFrame(page);
+    const bar = (await page.locator('g[data-hotspot="bin-10"][role="button"]').boundingBox())!;
+    expect(bar.width).toBeLessThan(8);
+    await page.touchscreen.tap(bar.x + bar.width / 2, bar.y - 12);
+    await expect(page.locator('.insight h2')).toHaveText('05:00–05:30');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
 });
 
 // Independent #59 acceptance, derived from Atlas 1.1/1.2 at 9f723ba. Use the real Player,
@@ -231,6 +284,7 @@ test('Space preserves native toolbar buttons and the Developer mode checkbox', a
   await controls(page).getByRole('button', { name: 'Play video', exact: true }).focus();
   await page.keyboard.press('Space');
   await expectPlaying(page, true);
+  await openTools(page);
   const checkbox = page.getByLabel('Developer mode');
   await checkbox.focus();
   await page.keyboard.press('Space');

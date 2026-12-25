@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { createCatalog, type FormatPack } from '@/catalog/catalog';
 import { titleCardFormat, titleCardScenes } from '@/formats/title-card';
+import { GALLERY, posterPath } from '@/gallery';
 import { catalog } from '@/projects';
 import { assertVideoSpec } from '@/spec/video-spec';
 import latencyFixture from '@/spec/fixtures/latency-explainer.videospec.json';
@@ -35,6 +39,16 @@ describe('project catalog', () => {
       { id: 'council-nicaea-325', title: 'The First Council of Nicaea (325)' },
     ]);
     expect(catalog.defaultId).toBe('latency-explainer');
+  });
+
+  it('has a description and a still for every project in the gallery', () => {
+    expect(Object.keys(GALLERY).sort()).toEqual(catalog.projects.map(({ id }) => id).sort());
+    for (const { id } of catalog.projects) {
+      const result = catalog.resolve(id);
+      if (!result.ok) throw new Error(result.message);
+      expect(GALLERY[id].posterFrame, id).toBeLessThan(result.composition.durationInFrames);
+      expect(existsSync(join('public', posterPath(id))), `${id}: run "bun run posters"`).toBe(true);
+    }
   });
 
   it('resolves the latency explainer from its spec, with the interactive panel', () => {

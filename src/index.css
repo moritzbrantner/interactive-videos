@@ -19,9 +19,70 @@ button {
 }
 
 .shell {
-  width: min(1400px, calc(100% - 32px));
+  width: min(1600px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 48px 0 72px;
+  padding: 16px 0 72px;
+}
+
+a {
+  color: #93c5fd;
+}
+
+:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 3px;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.site-header p {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.site-header .site-name {
+  flex: none;
+  color: #f4f4f5;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.site-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+/* The video first, then the list: beside it on a wide screen, below it otherwise. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .videos-link {
+    display: none;
+  }
 }
 
 .eyebrow {
@@ -34,16 +95,63 @@ button {
 }
 
 h1 {
-  margin: 10px 0 8px;
-  font-size: clamp(36px, 6vw, 60px);
-  letter-spacing: -0.04em;
+  margin: 0;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.copy-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 12px;
+  color: #a1a1aa;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Every plain button on the page, except the ones drawn over the video. */
+.copy-link button,
+.tools button,
+.chapters button,
+.related-segment,
+.player-error button,
+.insight-actions button,
+.context-close,
+.showcase-dialog button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.copy-link button:hover,
+.tools button:hover,
+.chapters button:hover,
+.related-segment:hover,
+.player-error button:hover,
+.insight-actions button:hover,
+.context-close:hover,
+.showcase-dialog button:hover,
+.icon-button:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .lede {
-  max-width: 680px;
-  margin: 0 0 28px;
+  max-width: 80ch;
+  margin: 6px 0 16px;
   color: #a1a1aa;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .stage {
@@ -61,9 +169,76 @@ h1 {
 }
 
 .player-frame {
+  /* The share of the window the picture may use, below the headings and above the controls. */
+  --player-height: calc(100svh - 285px);
   position: relative;
   justify-self: center;
   max-width: 100%;
+  background: #0b0d12;
+}
+
+/* The clickable items react to the pointer. Browser only: a rendered video has no pointer. */
+.player-frame [data-hotspot][role='button']:hover,
+.player-frame button[data-hotspot]:hover {
+  filter: brightness(1.35);
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster button {
+  /* In the free part of the picture: under the title of an upright video, under a chart. */
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 26px 10px 20px;
+  border: 1px solid #f4f4f5;
+  border-radius: 999px;
+  background: rgb(7 9 13 / 88%);
+  color: #f4f4f5;
+  font-size: 18px;
+  font-weight: 650;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.poster-wide button {
+  bottom: 3%;
+  min-height: 44px;
+  padding-block: 4px;
+}
+
+.poster button:hover {
+  background: #1d4ed8;
+}
+
+.player-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  background: #0b0d12;
+  color: #f4f4f5;
+  text-align: center;
 }
 
 .player-column {
@@ -80,20 +255,87 @@ h1 {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 4px 10px;
   align-self: stretch;
 }
 
-.player-toolbar button {
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  background: transparent;
   color: inherit;
   cursor: pointer;
 }
 
-.player-toolbar button:hover,
+.play-button {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.seek-bar,
+.volume-bar {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.volume-bar {
+  flex: 0 0 80px;
+}
+
+.seek-bar::-webkit-slider-runnable-track,
+.volume-bar::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #60a5fa var(--played), rgba(255, 255, 255, 0.24) var(--played));
+}
+
+.seek-bar::-moz-range-track,
+.volume-bar::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #60a5fa var(--played), rgba(255, 255, 255, 0.24) var(--played));
+}
+
+.seek-bar::-webkit-slider-thumb,
+.volume-bar::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  appearance: none;
+  border-radius: 50%;
+  background: #f4f4f5;
+}
+
+.seek-bar::-moz-range-thumb,
+.volume-bar::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f4f5;
+}
+
+.time,
+.no-sound {
+  color: #d4d4d8;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.no-sound {
+  color: #a1a1aa;
+}
+
 .hotspot-debug-panel button:hover {
   background: rgba(255, 255, 255, 0.14);
 }
@@ -102,8 +344,8 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
-  font-size: 13px;
+  min-height: 40px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -124,20 +366,12 @@ h1 {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 6px;
+  min-height: 40px;
   padding: 4px 8px;
 }
 
 .subtitle-select option {
   color: #111;
-}
-
-.player-toolbar button:focus-visible,
-.developer-toggle input:focus-visible,
-.subtitle-select select:focus-visible,
-.hotspot-debug-panel button:focus-visible,
-.player-frame button[data-hotspot]:focus-visible {
-  outline: 3px solid #facc15;
-  outline-offset: 3px;
 }
 
 .player-frame [data-hotspot][role="button"]:focus-visible rect {
@@ -153,17 +387,98 @@ h1 {
   line-height: 1.5;
 }
 
-.keyboard-help,
-.focus-hint {
+.player-hint {
   align-self: stretch;
   margin: 0;
-  color: #a1a1aa;
-  font-size: 12px;
+  color: #facc15;
+  font-size: 14px;
   line-height: 1.5;
 }
 
-.focus-hint {
-  color: #facc15;
+.disclosure {
+  align-self: stretch;
+  min-width: 0;
+  color: #d4d4d8;
+  font-size: 14px;
+}
+
+.disclosure summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: #a1a1aa;
+  cursor: pointer;
+}
+
+.disclosure summary:hover {
+  color: #f4f4f5;
+}
+
+.transcript ol {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.transcript button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.transcript button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* The list scrolls, so an outline outside its lines would be cut off. */
+.transcript button:focus-visible {
+  outline-offset: -3px;
+}
+
+.transcript .time {
+  color: #93c5fd;
+  line-height: inherit;
+}
+
+.keys {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.keys div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.keys dt {
+  font-weight: 650;
+}
+
+.keys dd {
+  margin: 0;
+  color: #a1a1aa;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.tools-note {
+  color: #a1a1aa;
 }
 
 .hotspot-debug-overlay {
@@ -244,22 +559,43 @@ h1 {
 }
 
 
+.projects {
+  scroll-margin-top: 16px;
+}
+
+.projects h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.projects p {
+  margin: 4px 0 8px;
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.projects section + section {
+  margin-top: 24px;
+}
+
 .projects ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 4px;
+  margin: 0 -8px;
   padding: 0;
   list-style: none;
 }
 
 .projects a {
-  display: inline-block;
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   color: #d4d4d8;
-  font-size: 14px;
   text-decoration: none;
 }
 
@@ -269,7 +605,39 @@ h1 {
 
 .projects a[aria-current="page"] {
   border-color: #60a5fa;
+  background: rgba(96, 165, 250, 0.1);
+}
+
+.projects img {
+  flex: none;
+  border-radius: 6px;
+  background: #15171b;
+  object-fit: cover;
+}
+
+.project-text {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-title {
   color: #f4f4f5;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.project-summary {
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.project-length {
+  color: #d4d4d8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .error {
@@ -304,6 +672,16 @@ h1 {
   line-height: 1.6;
 }
 
+.insight .insight-moment {
+  margin: 0;
+  font-size: 13px;
+}
+
+.insight .stats-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
 .insight .empty {
   margin: 0;
 }
@@ -334,14 +712,15 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.insight button {
-  margin-top: 18px;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: inherit;
-  cursor: pointer;
+.insight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.insight-actions .resume {
+  border-color: #60a5fa;
 }
 
 .requests {
@@ -359,6 +738,7 @@ h1 {
 
 .requests th,
 .requests td {
+  padding-inline: 6px;
   white-space: nowrap;
 }
 
@@ -390,6 +770,12 @@ h1 {
   gap: 8px;
   max-width: 60%;
   pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  .showcase-trigger {
+    min-height: 40px;
+  }
 }
 
 .showcase-trigger {
@@ -458,9 +844,9 @@ h1 {
   list-style: none;
 }
 .chapters button[aria-current='true'] {
+  border-color: #60a5fa;
+  background: rgba(96, 165, 250, 0.2);
   font-weight: 700;
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
 }
 
 /* #85 council context: browser-only hotspots, previews and a non-modal disclosure over the Player
@@ -509,8 +895,8 @@ h1 {
   position: absolute;
   left: 4%;
   right: 4%;
-  bottom: 56px;
-  max-height: calc(100% - 170px);
+  bottom: 12px;
+  max-height: calc(100% - 126px);
   overflow: auto;
   display: grid;
   gap: 8px;
@@ -557,7 +943,11 @@ h1 {
 }
 
 .context-close {
+  /* Long excerpts scroll; the way out stays in view. */
+  position: sticky;
+  bottom: 0;
   justify-self: end;
+  background: #334155;
 }
 
 .context-image img {
@@ -597,4 +987,70 @@ h1 {
 .excerpt-locator {
   font-size: 12px;
   color: #94a3b8;
+}
+
+/* Full screen shows the video, its controls and the panel. */
+.stage:fullscreen {
+  border: 0;
+  border-radius: 0;
+  background: #07090d;
+  overflow-y: auto;
+}
+
+.stage:fullscreen .player-frame {
+  --player-height: calc(100vh - 90px);
+}
+
+@media (max-width: 600px) {
+  .shell {
+    width: calc(100% - 24px);
+    padding-top: 8px;
+  }
+
+  .site-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
+  .site-header .site-name {
+    margin-right: auto;
+  }
+
+  .site-header p {
+    flex-basis: 100%;
+    order: 1;
+    font-size: 13px;
+  }
+
+  .lede {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .player-column {
+    padding: 8px;
+  }
+
+  .insight {
+    padding: 14px;
+  }
+
+  /* Leaves room for the longer headings, so the controls show without scrolling. */
+  .player-frame {
+    --player-height: calc(100svh - 325px);
+  }
+
+  .poster-wide button {
+    font-size: 16px;
+  }
+
+  /* Phones have volume keys; keep the room for the timeline. */
+  .no-sound,
+  .volume-bar {
+    display: none;
+  }
+
+  .player-toolbar {
+    gap: 4px 6px;
+  }
 }
