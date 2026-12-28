@@ -17,9 +17,9 @@
     "narration:regenerate": "bun scripts/narration/regenerate-nicaea-325.ts"
   },
   "dependencies": {
-    "@moritzbrantner/charts": "github:moritzbrantner/charts#43c58854a331df250dfd85a40ebae2937cfcce44",
-    "@moritzbrantner/tables": "github:moritzbrantner/tables#3b1bc7abe6d9c87824d1359453079e0bf8b2622a",
-    "asset-tooling": "github:moritzbrantner/asset-tooling#dc4eb7600e1284a8f92f144eaed904dcb4a55072",
+    "@moritzbrantner/charts": "github:moritzbrantner/charts#68c63449fa3e8481a34f952319ffbdac5c9e015e",
+    "@moritzbrantner/tables": "github:moritzbrantner/tables#5c3d6f60a2f2fcded5dd0f63f112432a0a6a0e81",
+    "asset-tooling": "github:moritzbrantner/asset-tooling#15794801d548dde3d38fb1ab6cbf06ae7bd63aaf",
     "@remotion/bundler": "4.0.551",
     "@remotion/captions": "4.0.551",
     "@remotion/player": "4.0.551",
@@ -35,7 +35,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
-    "react-render-budget": "github:moritzbrantner/react-render-budget#b1c4035e93578e8ebd6b15e6ca75450d76d13f50",
+    "react-render-budget": "github:moritzbrantner/react-render-budget#a78a3be9d6212ff40dc7a69067ab5319a9c47b93",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
