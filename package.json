@@ -37,7 +37,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "react-render-budget": "github:moritzbrantner/react-render-budget#a78a3be9d6212ff40dc7a69067ab5319a9c47b93",
     "typescript": "7.1.2",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
