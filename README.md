@@ -69,9 +69,8 @@ The Player re-renders the composition root on every frame, so frame-independent 
 memoized to stay out of the per-frame work. `Bar` only reads the frame; `BarMark` is memoized on
 the resulting progress, so fully revealed bars stop redrawing. Normal builds contain no counters.
 
-`react-render-budget` is pinned like the other packages. Node cannot strip TypeScript under
-`node_modules`, so `bun run build:pins` copies the pinned source into `.cache/pins`, and
-`e2e/tsconfig.json` points Playwright at that copy.
+`react-render-budget` is pinned to a commit of its `dist/react-render-budget` branch, which holds the
+built package, so it needs no source alias. Take new pins from that branch, not from `main`.
 
 ## Source pins
 

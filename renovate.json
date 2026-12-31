@@ -10,6 +10,16 @@
         "@remotion/*"
       ],
       "groupName": "remotion"
+    },
+    {
+      "description": "Pinned to its dist branch; Renovate would move the pin to a source commit on main.",
+      "matchPackageNames": [
+        "react-render-budget"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
     }
   ],
   "platformAutomerge": true

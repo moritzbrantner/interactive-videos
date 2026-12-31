@@ -23,7 +23,7 @@
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.4.0",
-        "react-render-budget": "github:moritzbrantner/react-render-budget#a78a3be9d6212ff40dc7a69067ab5319a9c47b93",
+        "react-render-budget": "github:moritzbrantner/react-render-budget#d6faf5f3b0cf76d675206ea2b89abf1a5f683e6c",
         "typescript": "7.1.2",
         "vite": "8.4.6",
         "vitest": "5.1.2",
@@ -577,7 +577,7 @@
 
     "react-refresh": ["react-refresh@0.18.0", "", {}, "sha512-QgT5//D3jfjJb6Gsjxv0Slpj23ip+HtOpnNgnb2S5zU3CB26G/IDPGoy4RJB42wzFE46DRsstbW6tKHoKbhAxw=="],
 
-    "react-render-budget": ["react-render-budget@github:moritzbrantner/react-render-budget#a78a3be", { "peerDependencies": { "@playwright/test": ">=1.40.0", "react": ">=18.0.0 || >=19.0.0" }, "optionalPeers": ["@playwright/test"] }, "moritzbrantner-react-render-budget-a78a3be", "sha512-Kfbxs8kwXevQpRrDrVccMI4aNmpvYeFfrC+6MSaxWv2wBV1uB5M37v33okyD6LphVSXXJ7mZXGt75vt0cywENw=="],
+    "react-render-budget": ["react-render-budget@github:moritzbrantner/react-render-budget#d6faf5f", { "peerDependencies": { "@playwright/test": ">=1.40.0", "react": ">=18.0.0 || >=19.0.0" }, "optionalPeers": ["@playwright/test"] }, "moritzbrantner-react-render-budget-d6faf5f", "sha512-Nj7cq0MwleYxf2lVgaCrNA/XkvcF8E+Gd516CE0pl6I6Yl638HX1pueawgEYIT9uihSdr3aD90Tly27kRIMeog=="],
 
     "recast": ["recast@0.23.21", "", { "dependencies": { "ast-types": "^0.16.1", "esprima": "~4.0.0", "source-map": "~0.6.1", "tiny-invariant": "^1.3.3", "tslib": "^2.0.1" } }, "sha512-mFAyJq9vUbSTARLZUvAEf1z3YxlvAwswbmxMx2mPA/MSm4KmpwvwvhsH/NIrZhyOuwD60Lzyw2qh83uCbgTPYw=="],
 

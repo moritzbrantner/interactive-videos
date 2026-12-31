@@ -30,12 +30,6 @@
       ],
       "asset-tooling/operations/audio/procedural": [
         "./node_modules/asset-tooling/src/audio-procedural-operations.ts"
-      ],
-      "react-render-budget/react": [
-        "./node_modules/react-render-budget/src/react.ts"
-      ],
-      "react-render-budget/playwright": [
-        "./node_modules/react-render-budget/src/playwright.ts"
       ]
     },
     "allowImportingTsExtensions": true,

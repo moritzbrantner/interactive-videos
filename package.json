@@ -10,8 +10,7 @@
     "test:render": "vitest run --config vitest.render.config.ts",
     "verify": "bun run check-types && bun run test && bun run test:render && bun run build && bun run test:budget",
     "build:budget": "vite build --mode render-budget --outDir .cache/budget-dist",
-    "test:budget": "bun run build:pins && playwright test",
-    "build:pins": "rm -rf .cache/pins/react-render-budget && mkdir -p .cache/pins/react-render-budget && cp -R node_modules/react-render-budget/src .cache/pins/react-render-budget/src",
+    "test:budget": "playwright test",
     "posters": "bun run build:budget && node scripts/posters/capture.ts",
     "video:render": "bun src/render/cli.ts",
     "narration:regenerate": "bun scripts/narration/regenerate-nicaea-325.ts"
@@ -35,7 +34,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
-    "react-render-budget": "github:moritzbrantner/react-render-budget#a78a3be9d6212ff40dc7a69067ab5319a9c47b93",
+    "react-render-budget": "github:moritzbrantner/react-render-budget#d6faf5f3b0cf76d675206ea2b89abf1a5f683e6c",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"
